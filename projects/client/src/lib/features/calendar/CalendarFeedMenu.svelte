@@ -18,10 +18,9 @@
   const { track } = useTrack(AnalyticsEvent.CalendarFeed);
   const { notify } = useActionToast();
 
-  const origin = calendarFeedOrigin(TRAKT_TARGET_ENVIRONMENT);
 
   const feedUrl = $derived(
-    $user.token ? toCalendarFeedUrl({ origin, token: $user.token, mode }) : null,
+    $user.token ? toCalendarFeedUrl({ origin: calendarFeedOrigin, token: $user.token, mode }) : null,
   );
 
   let open = $state(false);
