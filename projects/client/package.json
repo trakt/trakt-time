@@ -5,7 +5,6 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "dev": "vite dev",
-    "dev:staging": "cross-env IS_STAGING=true vite dev",
     "dev:contrib": "cross-env IS_CONTRIB=true vite dev",
     "dev:local": "cross-env IS_LOCAL=true vite dev",
     "build": "vite build",
