@@ -10,17 +10,12 @@
   };
 
   const { gif, isHidden, hasRevealLabel, onReveal }: Props = $props();
-
-  const aspectRatio = $derived(
-    gif.size ? `${gif.size.width} / ${gif.size.height}` : undefined,
-  );
 </script>
 
 {#if isHidden}
   <button
     type="button"
     class="comment-gif is-hidden"
-    style:aspect-ratio={aspectRatio}
     aria-label={m.text_reveal_spoiler()}
     onclick={onReveal}
   >
@@ -30,7 +25,7 @@
     {/if}
   </button>
 {:else}
-  <div class="comment-gif" style:aspect-ratio={aspectRatio}>
+  <div class="comment-gif">
     <img
       src={gif.url}
       alt={m.image_alt_comment_gif()}
