@@ -327,6 +327,10 @@ function findShowIdKeys(rows: ReadonlyArray<TraktCsvRow>): ShowIdKeys {
   return new Set(SHOW_ID_KEYS.filter((key) => isShowIdKey(episodes, key)));
 }
 
+function isLetterboxdExport(rows: ReadonlyArray<TraktCsvRow>): boolean {
+  return 'letterboxd uri' in (rows.at(0) ?? {});
+}
+
 function parseTraktCsvRow(
   row: TraktCsvRow,
   showIdKeys: ShowIdKeys,
@@ -363,6 +367,8 @@ export const TraktCsvParser: FileParser = {
     if (!file) return [];
     const rows = (await parseCsvFile(file)) as Record<string, unknown>[];
     const normalizedRows = rows.map(normalizeRowKeys);
+    if (isLetterboxdExport(normalizedRows)) return [];
+
     const showIdKeys = findShowIdKeys(normalizedRows);
     return normalizedRows
       .flatMap((row) => parseTraktCsvRow(row, showIdKeys))
