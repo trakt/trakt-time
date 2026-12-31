@@ -6,6 +6,7 @@ import { retry } from '$lib/utils/retry/retry.ts';
 import { WorkerMessage } from '$worker/WorkerMessage.ts';
 import { workerRequest } from '$worker/workerRequest.ts';
 import { clearAccountData } from '../clearAccountData.ts';
+import { toLoginReturnPath } from '../toLoginReturnPath.ts';
 import { setToken } from '../token/index.ts';
 import { getAuthContext } from './getAuthContext.ts';
 import { getUserManager } from './userManager.ts';
@@ -28,6 +29,15 @@ function endProviderSession(manager: UserManager | null) {
       printError('Failed to end the provider session on logout:', error);
       globalThis.window?.location?.replace(origin ?? '/');
     });
+}
+
+const AUTO_SIGNIN_PARAM = 'ref';
+
+function toCurrentReturnPath() {
+  const url = new URL(globalThis.window.location.href);
+  url.searchParams.delete(AUTO_SIGNIN_PARAM);
+
+  return toLoginReturnPath(`${url.pathname}${url.search}`);
 }
 
 export function useAuth() {
@@ -58,6 +68,7 @@ export function useAuth() {
     const lang = region ? `${language}-${region.toUpperCase()}` : language;
 
     await manager?.signinRedirect({
+      state: toCurrentReturnPath() ?? undefined,
       extraQueryParams: {
         hide_email_form: 'true',
         lang,
