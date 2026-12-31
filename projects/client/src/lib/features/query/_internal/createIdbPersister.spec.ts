@@ -21,7 +21,8 @@ async function importPersister() {
 const DATA_UPDATED_AT = Date.now();
 
 const persistedQuery = {
-  buster: 'v3',
+  buster: 'v4',
+  accountId: null as string | null,
   queryHash: '["movie"]',
   queryKey: ['movie'],
   state: { data: { title: 'Heretic' }, dataUpdatedAt: DATA_UPDATED_AT },
@@ -115,6 +116,17 @@ describe('util: createIdbPersister', () => {
     it('should drop an entry stored before dates were tracked', async () => {
       const { clonedAt: _clonedAt, ...legacy } = persistedQuery;
       idb.get.mockResolvedValue(legacy);
+
+      const persister = await importPersister();
+
+      await expect(
+        persister.retrieveQuery('["movie"]'),
+      ).resolves.toBeUndefined();
+      expect(idb.del).toHaveBeenCalledWith(key, expect.anything());
+    });
+
+    it('should drop a stored query of another account', async () => {
+      idb.get.mockResolvedValue({ ...persistedQuery, accountId: 'kim' });
 
       const persister = await importPersister();
 

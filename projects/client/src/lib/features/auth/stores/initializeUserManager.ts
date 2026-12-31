@@ -5,8 +5,10 @@ import { time } from '$lib/utils/timing/time.ts';
 import { type User, UserManager } from 'oidc-client-ts';
 import { BehaviorSubject, of } from 'rxjs';
 import { onMount } from 'svelte';
+import { clearAccountData } from '../clearAccountData.ts';
 import { deriveStandardAuthority } from '../deriveStandardAuthority.ts';
 import { getOidcConfig } from '../getOidcConfig.ts';
+import { isFatalRenewError } from '../isFatalRenewError.ts';
 import { portWorkerAuthSession } from '../portWorkerAuthSession.ts';
 import { resolveOidcAuthority } from '../resolveOidcAuthority.ts';
 import { setToken, type Token } from '../token/index.ts';
@@ -92,10 +94,15 @@ export function initializeUserManager({
       );
     };
 
+    const forgetRejectedSession = (error: unknown) => {
+      if (isFatalRenewError(error)) void clearAccountData();
+    };
+
     const handleSilentRenewFailure = (error: unknown) => {
       if (error instanceof Error && error.message.includes('429')) {
         dispatchRateLimitError();
       }
+      forgetRejectedSession(error);
       handleUserEvent(null);
     };
 
@@ -121,8 +128,14 @@ export function initializeUserManager({
 
     manager.getUser().then(initializeUser);
     manager.events.addUserLoaded(handleUserEvent);
-    manager.events.addUserUnloaded(() => handleUserEvent(null));
-    manager.events.addSilentRenewError(() => handleUserEvent(null));
+    manager.events.addUserUnloaded(() => {
+      handleUserEvent(null);
+      void clearAccountData();
+    });
+    manager.events.addSilentRenewError((error) => {
+      forgetRejectedSession(error);
+      handleUserEvent(null);
+    });
 
     globalThis.window.addEventListener('focus', checkTokenOnFocus);
 
