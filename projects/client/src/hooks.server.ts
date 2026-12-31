@@ -5,6 +5,7 @@ import { handle as handleCacheBust } from '$lib/features/cache-bust/handle.ts';
 import { handle as handleDeployment } from '$lib/features/deployment/handle.ts';
 import { handle as handleDevice } from '$lib/features/devices/handle.ts';
 import { handle as handleLocale } from '$lib/features/i18n/handle.ts';
+import { handle as handleEdgeCache } from '$lib/features/edge-cache/handle.ts';
 import { handle as handleImage } from '$lib/features/image/handle.ts';
 import { handle as handleMobileOperatingSystem } from '$lib/features/mobile-os/handle.ts';
 import { handle as handleSearchConfig } from '$lib/features/search/handle.ts';
@@ -52,6 +53,7 @@ export const handleCacheControl: Handle = async ({ event, resolve }) => {
 };
 
 export const handle: Handle = sequence(
+  handleEdgeCache,
   handleBotVerification,
   handleBootLoader,
   handleDevice,
