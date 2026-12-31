@@ -43,7 +43,7 @@ function hasEpisodeId(item: UniversalImportItem): boolean {
 }
 
 type PositionalEpisode = { number: number; watched_at?: string };
-type ShowIds = { tvdb?: number; imdb?: string };
+type ShowIds = { tvdb?: number; imdb?: string; tmdb?: number };
 type ShowGroup = { ids: ShowIds; seasons: Map<number, PositionalEpisode[]> };
 type PositionalShow = {
   ids: ShowIds;
@@ -54,7 +54,14 @@ function toShowIds(item: UniversalImportItem): ShowIds {
   return {
     ...(item.showTvdb != null ? { tvdb: item.showTvdb } : {}),
     ...(item.showImdb != null ? { imdb: item.showImdb } : {}),
+    ...(item.showTmdb != null ? { tmdb: item.showTmdb } : {}),
   };
+}
+
+function toShowKey(item: UniversalImportItem): string {
+  if (item.showTvdb != null) return `tvdb:${item.showTvdb}`;
+  if (item.showImdb != null) return `imdb:${item.showImdb}`;
+  return `tmdb:${item.showTmdb}`;
 }
 
 function toPositionalShows(
@@ -63,8 +70,7 @@ function toPositionalShows(
   >,
 ): PositionalShow[] {
   const byShow = items.reduce((shows, item) => {
-    const key =
-      item.showTvdb != null ? `tvdb:${item.showTvdb}` : `imdb:${item.showImdb}`;
+    const key = toShowKey(item);
     const group = shows.get(key) ?? {
       ids: {} as ShowIds,
       seasons: new Map<number, PositionalEpisode[]>(),
