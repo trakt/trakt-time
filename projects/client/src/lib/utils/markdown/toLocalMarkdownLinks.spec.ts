@@ -12,6 +12,16 @@ describe('toLocalMarkdownLinks', () => {
     );
   });
 
+  it('should point trakt users and episodes at the local routes', () => {
+    expect(
+      toLocalMarkdownLinks(
+        '[sean](https://trakt.tv/users/sean) on [Pilot](https://app.trakt.tv/shows/taxi/seasons/1/episodes/2).',
+      ),
+    ).toBe(
+      '[sean](/profile/sean) on [Pilot](/shows/taxi/seasons/1/episodes/2).',
+    );
+  });
+
   it('should keep only the label for trakt links without a local route', () => {
     expect(
       toLocalMarkdownLinks(

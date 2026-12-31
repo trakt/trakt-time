@@ -40,4 +40,36 @@ describe('createSafeMarked', () => {
       '/people/tom-hanks',
     );
   });
+
+  it.each([
+    '[verify](https://example.com/login)',
+    'verify: https://example.com/login',
+    '<https://example.com/verify>',
+    '[verify](//example.com)',
+    '[verify](https://trakt.tv.example.com)',
+    '[verify](https://someone@trakt.tv/login)',
+    '[verify](mailto:support@trakt.tv)',
+  ])('should keep only the words of %s', (source) => {
+    const container = toDom(
+      createSafeMarked().parseInline(source, { async: false }),
+    );
+
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).toContain('verify');
+  });
+
+  it.each([
+    ['https://trakt.tv/movies/heretic-2024', '/movies/heretic-2024'],
+    ['https://app.trakt.tv/people/tom-hanks', '/people/tom-hanks'],
+    ['https://www.trakt.tv/users/sean', '/profile/sean'],
+    ['https://tvtime.trakt.tv/shows/taxi', '/shows/taxi'],
+    ['https://forums.trakt.tv/c/trakt', 'https://forums.trakt.tv/c/trakt'],
+    ['https://trakt.tv/lists/popular', 'https://trakt.tv/lists/popular'],
+  ])('should link %s to %s', (source, expected) => {
+    const container = toDom(
+      createSafeMarked().parseInline(`[ok](${source})`, { async: false }),
+    );
+
+    expect(container.querySelector('a')).toHaveAttribute('href', expected);
+  });
 });
