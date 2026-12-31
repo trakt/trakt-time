@@ -19,22 +19,49 @@ function ensureObjectStore(request: IDBOpenDBRequest, storeName: string) {
   db.createObjectStore(storeName);
 }
 
+function abortUpgrade(request: IDBOpenDBRequest) {
+  try {
+    request.transaction?.abort();
+  } catch {
+    return;
+  }
+}
+
+function openDatabase(dbName: string, storeName: string): Promise<IDBDatabase> {
+  try {
+    const request = indexedDB.open(dbName);
+    request.onupgradeneeded = () => {
+      try {
+        ensureObjectStore(request, storeName);
+      } catch {
+        abortUpgrade(request);
+      }
+    };
+
+    return toDatabase(request);
+  } catch (error) {
+    return Promise.reject(error);
+  }
+}
+
+function rejectOnAbort(transaction: IDBTransaction): Promise<never> {
+  return new Promise((_, reject) => {
+    transaction.addEventListener(
+      'abort',
+      () =>
+        reject(transaction.error ?? new Error('IndexedDB transaction aborted')),
+      { once: true },
+    );
+  });
+}
+
 export function createIdbStore(dbName: string, storeName: string): UseStore {
   let pending: Promise<IDBDatabase> | undefined;
 
   const getDatabase = () => {
     if (pending) return pending;
 
-    const request = indexedDB.open(dbName);
-    request.onupgradeneeded = () => {
-      try {
-        ensureObjectStore(request, storeName);
-      } catch {
-        request.transaction?.abort();
-      }
-    };
-
-    const opened = toDatabase(request);
+    const opened = openDatabase(dbName, storeName);
     pending = opened;
     opened.then(
       (db) => {
@@ -47,7 +74,12 @@ export function createIdbStore(dbName: string, storeName: string): UseStore {
   };
 
   return (txMode, callback) =>
-    getDatabase().then((db) =>
-      callback(db.transaction(storeName, txMode).objectStore(storeName)),
-    );
+    getDatabase().then((db) => {
+      const transaction = db.transaction(storeName, txMode);
+
+      return Promise.race([
+        callback(transaction.objectStore(storeName)),
+        rejectOnAbort(transaction),
+      ]);
+    });
 }

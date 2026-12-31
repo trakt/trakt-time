@@ -8,7 +8,7 @@ import {
   experimental_createQueryPersister,
   type PersistedQuery,
 } from '@tanstack/query-persist-client-core';
-import { del, entries, get, set } from 'idb-keyval';
+import { clear, del, entries, get, set } from 'idb-keyval';
 import { createIdbStore } from '$lib/utils/storage/createIdbStore.ts';
 
 const DB_NAME = 'trakt-query';
@@ -23,6 +23,17 @@ const handleError = (e: unknown) => {
   error('IDB Persister Error:', e);
 };
 
+async function orUndefined<T>(
+  operation: () => Promise<T>,
+): Promise<T | undefined> {
+  try {
+    return await operation();
+  } catch (e) {
+    handleError(e);
+    return undefined;
+  }
+}
+
 // Storage round-trips PersistedQuery through IDB structured clone, so Dates,
 // Maps, Sets, and other built-ins survive rehydration. The default JSON
 // serializer would coerce them to plain strings/objects and break consumers
@@ -34,28 +45,25 @@ function createIdbStorage(): AsyncStorage<StoredQuery> {
 
   return {
     getItem: monitor(
-      (key: string) =>
-        get<StoredQuery>(key, store).catch((e) => {
-          handleError(e);
-          return undefined;
-        }),
+      (key: string) => orUndefined(() => get<StoredQuery>(key, store)),
       'IDB Restorer',
     ),
     setItem: monitor(
       (key: string, value: StoredQuery) =>
-        set(key, value, store).catch(handleError),
+        orUndefined(() => set(key, value, store)),
       'IDB Persister',
     ),
-    removeItem: (key: string) => del(key, store).catch(handleError),
-    entries: () =>
-      entries<string, StoredQuery>(store)
-        .then((rows) =>
-          rows.map(([k, v]) => [String(k), v] as [string, StoredQuery]),
-        )
-        .catch((e) => {
-          handleError(e);
-          return [];
-        }),
+    removeItem: (key: string) => orUndefined(() => del(key, store)),
+    entries: async () => {
+      const rows = await orUndefined(() => entries<string, StoredQuery>(store));
+
+      if (!rows) {
+        await orUndefined(() => clear(store));
+        return [];
+      }
+
+      return rows.map(([k, v]) => [String(k), v]);
+    },
   };
 }
 
