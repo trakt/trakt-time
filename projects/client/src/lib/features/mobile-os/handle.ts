@@ -1,5 +1,5 @@
 import { extractOS } from '$lib/utils/devices/extractOS.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 export const OS_PLACEHOLDER = '%mobile.os%';
 

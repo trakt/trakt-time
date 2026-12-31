@@ -1,5 +1,5 @@
 import { isBotAgent } from '$lib/utils/devices/isBotAgent.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import bootLoaderTemplate from './_internal/bootLoader.html?raw';
 
 export const BOOT_LOADER_PLACEHOLDER = '%boot.loader%';

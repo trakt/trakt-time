@@ -52,7 +52,9 @@ describe('handle: boot-loader', () => {
 
     expect(preload?.({ type: 'css', path: 'a.css' })).toBe(true);
     expect(preload?.({ type: 'js', path: 'a.js' })).toBe(true);
-    expect(preload?.({ type: 'font', path: 'a.woff2' })).toBe(false);
+    expect(
+      preload?.({ type: 'font', path: 'a.woff2', filename: 'a.woff2' }),
+    ).toBe(false);
   });
 
   it('should drop the placeholder when the page has no stylesheets', async () => {

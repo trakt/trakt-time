@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   invalidate: undefined as unknown as () => Promise<void>,
 }));
 
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 vi.mock('$lib/features/query/_internal/queryClientContext.ts', () => ({
   useQueryClient: () => state.client,
 }));

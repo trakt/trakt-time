@@ -3,7 +3,7 @@ import { THEME_COOKIE_NAME } from '$lib/features/theme/constants.ts';
 import { Theme } from '$lib/features/theme/models/Theme.ts';
 import { coerceTheme } from '$lib/features/theme/utils/coerceTheme.ts';
 import { time } from '$lib/utils/timing/time.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 export const THEME_PLACEHOLDER = '%theme.current%';
 export const THEME_SCOPE_PLACEHOLDER = '%theme.seasonal%';

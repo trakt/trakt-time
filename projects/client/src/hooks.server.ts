@@ -11,8 +11,7 @@ import { handle as handleSearchConfig } from '$lib/features/search/handle.ts';
 import { handle as handleTheme } from '$lib/features/theme/handle.ts';
 import { isBotAgent } from '$lib/utils/devices/isBotAgent.ts';
 
-import type { Handle } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
+import { type Handle, sequence } from '@sveltejs/kit/hooks';
 
 const WHITELISTED_HEADERS = new Set([
   'content-type',

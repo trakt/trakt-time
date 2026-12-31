@@ -60,9 +60,9 @@ export function useStoredFilters() {
 
   const goToStoredFilters = (
     filters: StoredFilter,
-    baseUrl: URL = page.url,
+    baseUrl: Pick<URL, 'href'> = page.url,
   ) => {
-    const url = new URL(baseUrl);
+    const url = new URL(baseUrl.href);
 
     processFilterParams(Object.entries(filters), (key, value) => {
       url.searchParams.set(key, String(value));
@@ -74,13 +74,13 @@ export function useStoredFilters() {
       return;
     }
 
-    goto(url, { replaceState: true });
+    goto(url, { replace: true });
   };
 
   const saveFilters = () => {
     track({ action: 'save' });
 
-    let currentSearchParams: URLSearchParams | undefined;
+    let currentSearchParams: typeof page.url.searchParams | undefined;
     const sub = search.subscribe((p) => {
       currentSearchParams = p;
     });
@@ -98,7 +98,7 @@ export function useStoredFilters() {
   };
 
   const restoreFilters = () => {
-    const hasParams = hasFilter(page.url.searchParams);
+    const hasParams = hasFilter(Array.from(page.url.searchParams.entries()));
     const defaultFilters = getDefaultFilters();
 
     if (hasParams || !defaultFilters) {
@@ -113,11 +113,11 @@ export function useStoredFilters() {
 
     const defaultFilters = getDefaultFilters();
     if (!defaultFilters) {
-      goto(page.url.pathname, { replaceState: true });
+      goto(page.url.pathname, { replace: true });
       return;
     }
 
-    const url = new URL(page.url);
+    const url = new URL(page.url.href);
     FILTERS.forEach((filter) => url.searchParams.delete(filter.key));
     goToStoredFilters(defaultFilters, url);
   };

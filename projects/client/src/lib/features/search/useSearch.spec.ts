@@ -17,7 +17,7 @@ const { client, context, lookupSignals, fetchCalls } = vi.hoisted(() => ({
   fetchCalls: [] as { url: string; signal: AbortSignal | undefined }[],
 }));
 
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 
 vi.mock('$lib/features/query/_internal/queryClientContext.ts', () => ({
   useQueryClient: () => client.current,

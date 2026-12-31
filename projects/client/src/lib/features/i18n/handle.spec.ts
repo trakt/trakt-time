@@ -1,6 +1,6 @@
 import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
 import { interceptHandleResolveOptions } from '$test/resolve/interceptHandleResolveOptions.ts';
-import type { ResolveOptions } from '@sveltejs/kit';
+import type { ResolveOptions } from '@sveltejs/kit/hooks';
 import { describe, expect, it, vi } from 'vitest';
 import { LOCALE_COOKIE_NAME } from './constants.ts';
 import { DIR_PLACEHOLDER, handle, LANG_PLACEHOLDER } from './handle.ts';

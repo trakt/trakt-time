@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { useTrendingList } from '$lib/sections/lists/trending/useTrendingList.ts';
   import * as m from '$lib/paraglide/messages.js';
 

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { FETCH_ERROR_EVENT } from '$lib/features/errors/constants.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeStorage.ts';
 import { time } from '$lib/utils/timing/time.ts';

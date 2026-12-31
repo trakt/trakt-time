@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
 import { BehaviorSubject, defer, map, type Observable } from 'rxjs';
 

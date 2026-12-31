@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { fetchShowForCrawler } from '$lib/features/seo/requests/fetchShowForCrawler.ts';
 import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
 import type { PageLoad } from './$types.ts';

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { AnalyticsEvent } from '$lib/features/analytics/events/AnalyticsEvent.ts';
@@ -50,11 +50,11 @@ export function useRedirect() {
       return;
     }
 
-    const url = new URL(page.url);
+    const url = new URL(page.url.href);
     url.searchParams.delete(PARAM_NAME);
 
     goto(url, {
-      replaceState: true,
+      replace: true,
     });
   };
 

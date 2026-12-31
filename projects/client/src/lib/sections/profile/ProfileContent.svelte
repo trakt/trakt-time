@@ -122,9 +122,9 @@
   );
 
   function setShelfType(shelf: 'favorites' | 'watchlist', type: ShelfType) {
-    const url = new URL(page.url);
+    const url = new URL(page.url.href);
     url.searchParams.set(shelf, type);
-    goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+    goto(url, { replace: true, reset: false });
   }
 
   const shelfOptions = [

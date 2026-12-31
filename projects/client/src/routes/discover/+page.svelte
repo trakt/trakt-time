@@ -56,11 +56,7 @@
   });
 
   function updateSearchQuery(term: string) {
-    goto(toDiscoverSearchUrl(term), {
-      replaceState: true,
-      keepFocus: true,
-      noScroll: true,
-    });
+    goto(toDiscoverSearchUrl(term), { replace: true, reset: false });
   }
 
   let inputElement: HTMLInputElement | undefined;

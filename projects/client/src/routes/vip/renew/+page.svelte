@@ -20,7 +20,7 @@
 
   $effect(() => {
     if (!$isAuthorized || $isLoading || canResubscribe) return;
-    goto(resolve('/vip'), { replaceState: true });
+    goto(resolve('/vip'), { replace: true });
   });
 </script>
 

@@ -1,14 +1,14 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
-import { sveltekit } from '@sveltejs/kit/vite';
+import adapter from '@sveltejs/adapter-cloudflare';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { Environment } from '@trakt/api';
-import { SvelteKitPWA } from '@vite-pwa/sveltekit';
+import { withPwa } from '@vite-pwa/sveltekit';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { defineConfig } from 'vite';
-import denoSveltekitExit from './.vite/deno-sveltekit-exit.ts';
 import { manifest } from './src/lib/pwa/manifest.ts';
 
 function findGitRoot(dir: string): string {
@@ -36,7 +36,7 @@ function getGitCommitHash() {
 
 const GIT_COMMIT_HASH = getGitCommitHash();
 
-const MONOREPO_ROOT = findGitRoot(__dirname);
+const MONOREPO_ROOT = findGitRoot(import.meta.dirname);
 
 const TRAKT_TARGET_ENVIRONMENT = Environment.production;
 
@@ -70,25 +70,50 @@ export default defineConfig(({ mode }) => ({
   },
 
   plugins: [
-    sveltekit(),
+    withPwa(
+      {
+        preprocess: vitePreprocess(),
+        adapter: adapter({
+          platformProxy: {
+            persist: false,
+          },
+        }),
+        serviceWorker: {
+          register: false,
+        },
+        paths: {
+          relative: false,
+        },
+        output: {
+          linkHeaderPreload: true,
+        },
+        alias: {
+          $lib: 'src/lib',
+          $mocks: 'src/mocks',
+          $worker: 'src/worker',
+          $test: 'test',
+          $style: 'src/style',
+          $types: '.svelte-kit/types/src/routes',
+        },
+      },
+      {
+        injectRegister: false,
+        strategies: 'buildSW',
+        filename: 'service-worker.js',
+        manifest,
+        manifestFilename: 'manifest.webmanifest',
+        buildSW: {
+          swSrc: 'src/service-worker/index.ts',
+          injectionPoint: undefined,
+        },
+        devOptions: {
+          enabled: true,
+        },
+      },
+    ),
     paraglideVitePlugin({
       project: './i18n/project.inlang',
       outdir: './src/lib/paraglide',
-    }),
-    denoSveltekitExit(),
-    SvelteKitPWA({
-      injectRegister: 'script-defer',
-      strategies: 'injectManifest',
-      srcDir: 'src',
-      filename: 'service-worker.ts',
-      manifest,
-      manifestFilename: 'manifest.webmanifest',
-      injectManifest: {
-        injectionPoint: undefined,
-      },
-      devOptions: {
-        enabled: true,
-      },
     }),
     svelteTesting(),
   ],
@@ -112,7 +137,6 @@ export default defineConfig(({ mode }) => ({
       reporter: ['clover', 'lcov'],
       exclude: [
         '.svelte-kit/**',
-        '.vite/**',
         'test/**',
         'static/**',
         'src/routes/_design_system/**',

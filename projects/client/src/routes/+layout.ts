@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { setToken } from '$lib/features/auth/token/index.ts';
 import { createIdbPersister } from '$lib/features/query/_internal/createIdbPersister.ts';
 import { retryDelay } from '$lib/utils/retry/retryDelay.ts';

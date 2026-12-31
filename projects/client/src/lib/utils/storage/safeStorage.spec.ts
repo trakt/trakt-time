@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 describe('safeStorage', () => {
   it('returns a working storage when localStorage is available', async () => {
     vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
+    vi.doMock('$app/env', () => ({ browser: true }));
 
     const { safeLocalStorage } = await import('./safeStorage.ts');
 
@@ -14,7 +14,7 @@ describe('safeStorage', () => {
 
   it('falls back to a noop storage when accessing localStorage throws', async () => {
     vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
+    vi.doMock('$app/env', () => ({ browser: true }));
 
     const originalDescriptor = Object.getOwnPropertyDescriptor(
       globalThis,
@@ -39,7 +39,7 @@ describe('safeStorage', () => {
 
   it('falls back to a noop storage when localStorage is null', async () => {
     vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
+    vi.doMock('$app/env', () => ({ browser: true }));
 
     const originalDescriptor = Object.getOwnPropertyDescriptor(
       globalThis,
@@ -62,7 +62,7 @@ describe('safeStorage', () => {
 
   it('returns a noop storage in non-browser environments', async () => {
     vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: false }));
+    vi.doMock('$app/env', () => ({ browser: false }));
 
     const { safeLocalStorage, safeSessionStorage } = await import(
       './safeStorage.ts'
@@ -74,7 +74,7 @@ describe('safeStorage', () => {
 
   it('keeps working when the storage itself throws on access', async () => {
     vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
+    vi.doMock('$app/env', () => ({ browser: true }));
 
     const failure = () => {
       throw new Error('NS_ERROR_FAILURE');

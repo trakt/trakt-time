@@ -1,4 +1,4 @@
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { DeploymentEndpoint } from './DeploymentEndpoint.ts';
 
 export const DEPLOYMENT_SHA_PLACEHOLDER = '%deployment.sha%';

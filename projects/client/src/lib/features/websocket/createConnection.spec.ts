@@ -3,7 +3,7 @@ import { createConnection } from './createConnection.ts';
 import { createSocket } from './createSocket.ts';
 import { destroySocket } from './destroySocket.ts';
 
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 vi.mock('./createSocket.ts', () => ({ createSocket: vi.fn() }));
 vi.mock('./destroySocket.ts', () => ({ destroySocket: vi.fn() }));
 

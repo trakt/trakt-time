@@ -1,6 +1,6 @@
 import type { DeviceType } from '$lib/models/DeviceType.ts';
 import { getDeviceType } from '$lib/utils/devices/getDeviceType.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 export const DEVICE_SCALE_PLACEHOLDER = '%device.scale%';
 export const DEVICE_TYPE_PLACEHOLDER = '%device.type%';

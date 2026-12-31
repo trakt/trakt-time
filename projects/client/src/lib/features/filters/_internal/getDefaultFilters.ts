@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { safeLocalStorage } from '$lib/utils/storage/safeStorage.ts';
 import { STORED_FILTERS_KEY } from '../useStoredFilters.ts';
 

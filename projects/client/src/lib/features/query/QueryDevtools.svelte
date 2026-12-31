@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { browser, dev } from "$app/environment";
+  import { browser, dev } from "$app/env";
   import { onlineManager, type QueryClient } from "@tanstack/query-core";
   import type {
     DevtoolsButtonPosition,
