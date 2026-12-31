@@ -1,22 +1,12 @@
-import { UrlBuilder } from '../url/UrlBuilder.ts';
+import { isTraktPageHost, toAppPath } from '../url/toAppPath.ts';
 
 const MARKDOWN_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
-const TRAKT_HOSTS = new Set(['trakt.tv', 'www.trakt.tv', 'app.trakt.tv']);
-
-const LOCAL_ROUTES: Record<string, (slug: string) => string> = {
-  people: (slug) => UrlBuilder.people(slug),
-  shows: (slug) => UrlBuilder.show(slug),
-  movies: (slug) => UrlBuilder.movie(slug),
-};
 
 function toLocalPath(href: string): string | null | undefined {
   const url = URL.parse(href);
-  if (!url || !TRAKT_HOSTS.has(url.hostname)) return undefined;
+  if (!url || !isTraktPageHost(url.hostname)) return undefined;
 
-  const [kind, slug, ...rest] = url.pathname.split('/').filter(Boolean);
-  if (!kind || !slug || rest.length > 0) return null;
-
-  return LOCAL_ROUTES[kind]?.(slug) ?? null;
+  return toAppPath(url.pathname);
 }
 
 export function toLocalMarkdownLinks(text: string): string {
