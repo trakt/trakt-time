@@ -78,6 +78,7 @@ describe('useList', () => {
       list,
       type: 'episode',
       media: { id: 3, season: 1, number: 2 },
+      show: { id: 1, title: 'Severance' },
     });
 
     expect(await addToList()).toBe(false);
