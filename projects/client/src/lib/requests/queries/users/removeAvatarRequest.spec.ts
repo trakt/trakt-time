@@ -8,7 +8,7 @@ const URL = 'http://localhost/users/avatar';
 const server = setupServer();
 
 describe('removeAvatarRequest', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 
@@ -32,7 +32,7 @@ describe('removeAvatarRequest', () => {
 
     const request = await received;
     expect(request.method).toBe('DELETE');
-    expect(request.body).toBeNull();
+    expect(await request.text()).toBe('');
   });
 
   it('should report failure on a 401', async () => {

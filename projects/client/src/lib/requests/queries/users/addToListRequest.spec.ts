@@ -17,7 +17,7 @@ function refuse(error: unknown, headers: Record<string, string> = {}) {
 }
 
 describe('addToListRequest', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 
