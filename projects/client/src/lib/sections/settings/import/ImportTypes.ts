@@ -54,6 +54,7 @@ export interface UniversalImportItem {
   episode?: number;
   showTvdb?: number;
   showImdb?: string;
+  showTmdb?: number;
   listName?: string;
   listIsPublic?: boolean;
 }
