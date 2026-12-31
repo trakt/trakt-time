@@ -17,12 +17,15 @@
     cancelText={$activeConfirmation.cancelText}
     operation={$activeConfirmation.operation}
     onAction={(action) => {
+      const confirmation = $activeConfirmation;
+      if (!confirmation) return;
+
       if (action === "confirm") {
-        $activeConfirmation.onConfirm();
+        confirmation.onConfirm();
       }
 
       if (action === "cancel") {
-        $activeConfirmation.onCancel?.();
+        confirmation.onCancel?.();
       }
 
       hideConfirmation();
