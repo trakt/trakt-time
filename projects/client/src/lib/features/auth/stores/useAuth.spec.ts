@@ -5,6 +5,7 @@ import { useAuth } from './useAuth.ts';
 const state = vi.hoisted(() => ({
   clearAccountData: vi.fn(),
   signoutRedirect: vi.fn(),
+  signinRedirect: vi.fn(),
 }));
 
 vi.mock('./getAuthContext.ts', () => ({
@@ -19,6 +20,7 @@ vi.mock('./userManager.ts', () => ({
   getUserManager: () => ({
     revokeTokens: () => Promise.resolve(),
     signoutRedirect: state.signoutRedirect,
+    signinRedirect: state.signinRedirect,
   }),
 }));
 
@@ -34,5 +36,19 @@ describe('store: useAuth', () => {
 
     expect(state.clearAccountData).toHaveBeenCalledOnce();
     expect(state.signoutRedirect).toHaveBeenCalledAfter(state.clearAccountData);
+  });
+
+  it('should remember the current page when signing in', async () => {
+    globalThis.history.replaceState(
+      null,
+      '',
+      '/movies/watchlist?sort=added&ref=trakt-og-switch',
+    );
+
+    await useAuth().login();
+
+    expect(state.signinRedirect).toHaveBeenCalledWith(
+      expect.objectContaining({ state: '/movies/watchlist?sort=added' }),
+    );
   });
 });
