@@ -144,19 +144,39 @@ function hasAnyId(ids: ReturnType<typeof extractIds>): boolean {
 
 type BaseItem = Omit<UniversalImportItem, 'action'>;
 
-function isShowScopedEpisode(row: TraktCsvRow, base: BaseItem): boolean {
+function isNumberedEpisode(base: BaseItem): boolean {
   return (
-    Boolean(row.media_type) &&
     base.type === 'episode' &&
     Number.isInteger(base.season) &&
     Number.isInteger(base.episode)
   );
 }
 
-function buildBaseItem(
-  row: TraktCsvRow,
-  ids: ReturnType<typeof extractIds>,
-): BaseItem {
+const SHOW_ID_KEYS = ['imdb', 'tmdb', 'tvdb'] as const;
+
+type ShowIdKey = (typeof SHOW_ID_KEYS)[number];
+
+type ShowIdKeys = ReadonlySet<ShowIdKey>;
+
+type IdentifiedEpisode = {
+  id: string | number;
+  title: string | undefined;
+  number: string;
+};
+
+const NO_SHOW_IDS: ShowIdKeys = new Set();
+
+type BuildBaseItemParams = {
+  row: TraktCsvRow;
+  ids: ReturnType<typeof extractIds>;
+  showIdKeys: ShowIdKeys;
+};
+
+function buildBaseItem({
+  row,
+  ids,
+  showIdKeys,
+}: BuildBaseItemParams): BaseItem {
   const base: BaseItem = {
     type: toType(row.media_type || row.type),
     ids,
@@ -166,14 +186,29 @@ function buildBaseItem(
     episode: row.episode ? parseInt(row.episode, 10) : undefined,
   };
 
-  if (!isShowScopedEpisode(row, base)) return base;
+  if (!isNumberedEpisode(base)) return base;
+
+  if (row.media_type) {
+    return {
+      ...base,
+      ids: { tmdb: ids.tmdb },
+      showTvdb: ids.tvdb,
+      showImdb: ids.imdb,
+      showTmdb: ids.tmdb,
+    };
+  }
 
   return {
     ...base,
-    ids: { tmdb: ids.tmdb },
-    showTvdb: ids.tvdb,
-    showImdb: ids.imdb,
-    showTmdb: ids.tmdb,
+    ids: {
+      trakt: ids.trakt,
+      imdb: showIdKeys.has('imdb') ? undefined : ids.imdb,
+      tmdb: showIdKeys.has('tmdb') ? undefined : ids.tmdb,
+      tvdb: showIdKeys.has('tvdb') ? undefined : ids.tvdb,
+    },
+    showTvdb: showIdKeys.has('tvdb') ? ids.tvdb : undefined,
+    showImdb: showIdKeys.has('imdb') ? ids.imdb : undefined,
+    showTmdb: showIdKeys.has('tmdb') ? ids.tmdb : undefined,
   };
 }
 
@@ -229,8 +264,73 @@ function buildInferredItems(ctx: RowItemContext): UniversalImportItem[] {
   return items;
 }
 
-function parseTraktCsvRow(raw: Record<string, unknown>): UniversalImportItem[] {
-  const row = normalizeRowKeys(raw);
+function toDistinctEpisodes(
+  episodes: ReadonlyArray<BaseItem>,
+  key: ShowIdKey,
+): ReadonlyArray<IdentifiedEpisode> {
+  const identified = episodes.flatMap(({ ids, title, season, episode }) => {
+    const id = ids[key];
+    return id ? [{ id, title, number: `${season}x${episode}` }] : [];
+  });
+
+  return [
+    ...new Map(
+      identified.map((episode) => [`${episode.id} ${episode.number}`, episode]),
+    ).values(),
+  ];
+}
+
+function groupEpisodes(
+  episodes: ReadonlyArray<IdentifiedEpisode>,
+  field: 'id' | 'title',
+): ReadonlyArray<[IdentifiedEpisode[typeof field], IdentifiedEpisode[]]> {
+  const groups = new Map<
+    IdentifiedEpisode[typeof field],
+    IdentifiedEpisode[]
+  >();
+  episodes.forEach((episode) => {
+    const group = groups.get(episode[field]) ?? [];
+    group.push(episode);
+    groups.set(episode[field], group);
+  });
+
+  return [...groups.entries()];
+}
+
+function isShowIdKey(
+  episodes: ReadonlyArray<BaseItem>,
+  key: ShowIdKey,
+): boolean {
+  const distinct = toDistinctEpisodes(episodes, key);
+
+  const sharingAnId = groupEpisodes(distinct, 'id')
+    .filter(([, group]) => group.length > 1)
+    .flatMap(([, group]) => group);
+
+  const withOwnIds = groupEpisodes(distinct, 'title')
+    .filter(([title, group]) => {
+      const idCount = new Set(group.map(({ id }) => id)).size;
+      return title && idCount > 1 && idCount * 2 > group.length;
+    })
+    .flatMap(([, group]) => group);
+
+  return sharingAnId.length > withOwnIds.length;
+}
+
+function findShowIdKeys(rows: ReadonlyArray<TraktCsvRow>): ShowIdKeys {
+  const episodes = rows
+    .map((row) =>
+      buildBaseItem({ row, ids: extractIds(row), showIdKeys: NO_SHOW_IDS }),
+    )
+    .filter(isNumberedEpisode);
+
+  return new Set(SHOW_ID_KEYS.filter((key) => isShowIdKey(episodes, key)));
+}
+
+function parseTraktCsvRow(
+  row: TraktCsvRow,
+  showIdKeys: ShowIdKeys,
+): UniversalImportItem[] {
   const ids = extractIds(row);
   const title = row.title ?? row.name ?? undefined;
   const year = row.year ? parseInt(row.year, 10) : undefined;
@@ -238,7 +338,7 @@ function parseTraktCsvRow(raw: Record<string, unknown>): UniversalImportItem[] {
   if (!hasAnyId(ids) && (!title || !year)) return [];
 
   const ctx: RowItemContext = {
-    base: buildBaseItem(row, ids),
+    base: buildBaseItem({ row, ids, showIdKeys }),
     row,
     watchedAt: toWatchedAt(row.watched_at ?? row.date_watched),
     rating: row.rating ? parseInt(row.rating, 10) : undefined,
@@ -262,6 +362,10 @@ export const TraktCsvParser: FileParser = {
     const [file] = files;
     if (!file) return [];
     const rows = (await parseCsvFile(file)) as Record<string, unknown>[];
-    return rows.flatMap(parseTraktCsvRow).filter(isValidItem);
+    const normalizedRows = rows.map(normalizeRowKeys);
+    const showIdKeys = findShowIdKeys(normalizedRows);
+    return normalizedRows
+      .flatMap((row) => parseTraktCsvRow(row, showIdKeys))
+      .filter(isValidItem);
   },
 };
