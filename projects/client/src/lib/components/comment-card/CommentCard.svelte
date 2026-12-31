@@ -1,6 +1,5 @@
 <script lang="ts">
   import * as m from '$lib/paraglide/messages.js';
-  import { Marked } from 'marked';
   import { useUser } from '$lib/features/auth/stores/useUser.ts';
   import ChatBubbleIcon from '$lib/components/icons/ChatBubbleIcon.svelte';
   import UserAvatar from '$lib/components/avatar/UserAvatar.svelte';
@@ -13,6 +12,7 @@
   import type { ExtendedMediaStoreProps } from '$lib/models/MediaStoreProps.ts';
   import { useIsWatched } from '$lib/sections/media-actions/mark-as-watched/useIsWatched.ts';
   import { toCompactAge } from '$lib/utils/date/toCompactAge.ts';
+  import { createSafeMarked } from '$lib/utils/markdown/createSafeMarked.ts';
   import { formatStars, toStarsFromUserRating } from '$lib/utils/rating/toStars.ts';
   import CommentGif from './_internal/CommentGif.svelte';
   import { revealSpoilers } from './_internal/revealSpoilers.ts';
@@ -47,7 +47,7 @@
   );
 
   const marked = $derived(
-    new Marked({
+    createSafeMarked({
       extensions: [spoilerExtension(visibility.showInlineSpoilers)],
     }),
   );
