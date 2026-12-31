@@ -1,3 +1,4 @@
+import { toPathValue } from '$lib/requests/_internal/toPathValue.ts';
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
 import { mapToLeaderboardEntry } from '$lib/requests/_internal/mapToLeaderboardEntry.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
@@ -71,7 +72,7 @@ const userLeaderboardRequest = async ({
 }: UserLeaderboardParams) => {
   const response = await rawApiFetch({
     fetch,
-    path: `/users/${slug}/leaderboard?page=${page}&limit=${limit}`,
+    path: `/users/${toPathValue(slug)}/leaderboard?page=${page}&limit=${limit}`,
   });
 
   return {

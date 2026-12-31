@@ -1,3 +1,4 @@
+import { toPathValue } from '$lib/requests/_internal/toPathValue.ts';
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { toLocalMarkdownLinks } from '$lib/utils/markdown/toLocalMarkdownLinks.ts';
@@ -12,7 +13,7 @@ type MovieTriviaParams = { slug: string } & ApiParams;
 const movieTriviaRequest = async ({ fetch, slug }: MovieTriviaParams) => {
   const response = await rawApiFetch({
     fetch,
-    path: `/v3/media/movie/${slug}/info/5/version/2`,
+    path: `/v3/media/movie/${toPathValue(slug)}/info/5/version/2`,
   });
 
   const body = response.ok ? await response.json() : { summary: [], items: [] };

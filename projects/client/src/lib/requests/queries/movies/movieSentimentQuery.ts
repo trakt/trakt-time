@@ -1,3 +1,4 @@
+import { toPathValue } from '$lib/requests/_internal/toPathValue.ts';
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { time } from '$lib/utils/timing/time.ts';
@@ -10,7 +11,7 @@ type MovieSentimentParams = { slug: string; enabled: boolean } & ApiParams;
 const movieSentimentRequest = async ({ fetch, slug }: MovieSentimentParams) => {
   const response = await rawApiFetch({
     fetch,
-    path: `/v3/media/movie/${slug}/info/0/version/2`,
+    path: `/v3/media/movie/${toPathValue(slug)}/info/0/version/2`,
   });
 
   return response.ok
