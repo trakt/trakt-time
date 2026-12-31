@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import { userListItemsQuery } from '$lib/requests/queries/users/userListItemsQuery.ts';
   import { usePaginatedListQuery } from '$lib/sections/lists/stores/usePaginatedListQuery.ts';
   import { toListItemPoster } from './toListItemPoster.ts';
@@ -24,7 +28,12 @@
 <div class="list-poster-stack" aria-hidden="true">
   {#each Array(STACK_SIZE) as _, i (i)}
     {#if posters[i]}
-      <img src={posters[i]} alt="" loading="lazy" />
+      <img
+        src={toInitialPosterSrc(posters[i])}
+        {@attach posterSource(posters[i])}
+        alt=""
+        loading="lazy"
+      />
     {:else}
       <span class="list-poster-placeholder"></span>
     {/if}

@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import type { Snippet } from 'svelte';
   import MediaDetails from '../details/MediaDetails.svelte';
   import type { MediaDetail } from '../details/toMediaDetails.ts';
@@ -13,7 +17,13 @@
 </script>
 
 <aside class="summary-aside">
-  <img class="summary-aside-poster" src={posterUrl} alt="" loading="lazy" />
+  <img
+    class="summary-aside-poster"
+    src={toInitialPosterSrc(posterUrl)}
+    {@attach posterSource(posterUrl)}
+    alt=""
+    loading="lazy"
+  />
   {@render children()}
   <div class="summary-aside-details">
     <MediaDetails {details} />

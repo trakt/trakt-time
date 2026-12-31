@@ -1,5 +1,10 @@
 <script lang="ts">
   import { appendClassList } from "$lib/utils/actions/appendClassList";
+  import {
+    BLANK_POSTER,
+    posterSource,
+    toInitialPosterSrc,
+  } from "../posterSource.ts";
   import { PLACEHOLDERS } from "$lib/utils/assets";
   import { iffy } from "$lib/utils/function/iffy";
   import { writable } from "$lib/utils/store/WritableSubject.ts";
@@ -27,6 +32,7 @@
   });
 
   const isPlaceholder = $derived(PLACEHOLDERS.includes(src));
+  const isAwaitingLanguage = $derived(toInitialPosterSrc(src) === BLANK_POSTER);
 </script>
 
 <img
@@ -35,13 +41,19 @@
   class:image-animation-enabled={animate}
   class:image-placeholder={isPlaceholder}
   use:appendClassList={classList}
-  src={$response.uri}
+  src={isAwaitingLanguage ? BLANK_POSTER : $response.uri}
+  {@attach posterSource(src)}
   {alt}
   onerror={(ev) => {
-    resolveEnvironmentUri(lastSrc).then(response.set);
+    if (!isAwaitingLanguage) {
+      resolveEnvironmentUri(lastSrc).then(response.set);
+    }
     _onerror?.(ev);
   }}
   onload={function (ev) {
+    const image = ev.currentTarget as HTMLImageElement;
+    if (image.getAttribute("src") === BLANK_POSTER) return;
+
     setTimeout(() => {
       isImageLoaded.set(true);
     }, 100);

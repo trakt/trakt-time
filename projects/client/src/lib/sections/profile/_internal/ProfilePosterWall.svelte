@@ -1,4 +1,9 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
+
   type Props = {
     coverUrl: string | Nil;
     posters: ReadonlyArray<string>;
@@ -29,7 +34,12 @@
   {:else if wall.length > 0}
     <div class="poster-wall-grid">
       {#each wall as poster, i (i)}
-        <img src={poster} alt="" loading="lazy" />
+        <img
+          src={toInitialPosterSrc(poster)}
+          {@attach posterSource(poster)}
+          alt=""
+          loading="lazy"
+        />
       {/each}
     </div>
   {/if}

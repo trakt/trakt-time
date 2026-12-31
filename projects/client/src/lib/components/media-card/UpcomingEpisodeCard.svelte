@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import type { UpcomingEpisodeEntry } from '$lib/requests/queries/calendars/upcomingEpisodesQuery.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
@@ -41,7 +45,12 @@
 <article class="media-row">
   <a href={episodeUrl} aria-label={entry.title} class="media-row-thumb-link">
     <div class="media-row-thumb">
-      <img src={entry.show.poster.url.thumb} alt={entry.show.title} loading="lazy" />
+      <img
+        src={toInitialPosterSrc(entry.show.poster.url.thumb)}
+        {@attach posterSource(entry.show.poster.url.thumb)}
+        alt={entry.show.title}
+        loading="lazy"
+      />
       {#if badgeLabel}
         <span class="media-row-thumb-tag">{badgeLabel}</span>
       {/if}
