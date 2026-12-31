@@ -26,6 +26,7 @@
   } from '../../import/ImportTypes.ts';
   import { exceedsFreeImportLimits } from '../../import/exceedsFreeImportLimits.ts';
   import { filterImportItemsByActionSelection } from '../../import/filterImportItemsByActionSelection.ts';
+  import { findMatchingSource } from '../../import/findMatchingSource.ts';
   import { getParser } from '../../import/parsers/getParser.ts';
   import { syncToTrakt } from '../../import/syncToTrakt.ts';
   import ImportComplete from './ImportComplete.svelte';
@@ -39,6 +40,7 @@
   const { user, limits } = useUser();
 
   let abortController: AbortController | null = null;
+  let droppedFiles: ReadonlyArray<File> = [];
 
   type State = {
     status: ImportStatus;
@@ -51,6 +53,7 @@
     matchProcessedCount: number;
     matchTotalCount: number;
     error: string | null;
+    matchingSource: ImportSource | null;
     selectedActions: ImportActionSelection;
     episodeMatch: EpisodeMatchMode;
   };
@@ -66,6 +69,7 @@
     matchProcessedCount: 0,
     matchTotalCount: 0,
     error: null,
+    matchingSource: null,
     selectedActions: {
       history: true,
       watchlist: true,
@@ -79,11 +83,19 @@
   let importState = $state<State>({ ...initialState });
 
   const sources = Object.values(IMPORT_SOURCE_CONFIGS);
+  const allFileTypes = [
+    ...new Set(sources.flatMap((option) => option.accept.split(','))),
+  ].join(',');
 
   let source = $state<ImportSource>(DEFAULT_IMPORT_SOURCE);
   const sourceConfig = $derived(IMPORT_SOURCE_CONFIGS[source]);
   const canSwitchSource = $derived(
     importState.status === 'idle' || importState.status === 'error',
+  );
+  const matchingConfig = $derived(
+    importState.matchingSource
+      ? IMPORT_SOURCE_CONFIGS[importState.matchingSource]
+      : null,
   );
 
   const counts = $derived<ImportCounts>({
@@ -192,23 +204,38 @@
     importState = { ...initialState };
   }
 
-  async function handleFiles(ev: Event) {
+  function handleFiles(ev: Event) {
     const { files } = (ev as CustomEvent<{ files: FileList }>).detail;
-    if (!files?.length) return;
+    if (!files?.length || importState.status === 'parsing') return;
 
+    return readFiles(Array.from(files));
+  }
+
+  function importAs(next: ImportSource) {
+    selectSource(next);
+    return readFiles(droppedFiles);
+  }
+
+  async function readFiles(files: ReadonlyArray<File>) {
+    const failedSource = source;
+    droppedFiles = files;
     importState.status = 'parsing';
     importState.error = null;
 
     try {
-      const fileArray = Array.from(files).slice(0, sourceConfig.maxFiles);
-      const items = await getParser(source).parse(fileArray);
+      const items = await getParser(failedSource).parse(
+        files.slice(0, sourceConfig.maxFiles),
+      );
+      if (items.length === 0) throw new Error(m.import_error_empty());
+
       importState.items = items;
       importState.totalCount = items.length;
-      importState.status = items.length === 0 ? 'error' : 'review';
-      if (items.length === 0) {
-        importState.error = m.import_error_empty();
-      }
+      importState.status = 'review';
     } catch (err) {
+      importState.matchingSource = await findMatchingSource({
+        files,
+        failedSource,
+      });
       importState.error = err instanceof Error ? err.message : String(err);
       importState.status = 'error';
     }
@@ -269,6 +296,7 @@
       importState.status = 'complete';
     } catch (err) {
       importState.error = err instanceof Error ? err.message : String(err);
+      importState.matchingSource = null;
       importState.status = 'error';
     }
   }
@@ -340,7 +368,7 @@
         <div
           class="import-dropzone"
           transition:slide={{ duration: 150, axis: 'y' }}
-          use:dropzone={{ accept: sourceConfig.accept, multiple: true }}
+          use:dropzone={{ accept: allFileTypes, multiple: true }}
           onfiles={handleFiles}
         >
           {#if importState.status === 'parsing'}
@@ -457,13 +485,33 @@
       {#if importState.status === 'error'}
         <div
           class="import-error"
+          role="alert"
           transition:slide={{ duration: 150, axis: 'y' }}
         >
-          <p>{importState.error ?? m.import_error_generic()}</p>
+          {#if matchingConfig}
+            <div class="import-wrong-source">
+              <p class="import-prompt">
+                {m.import_wrong_source_title({ source: matchingConfig.name })}
+              </p>
+              <p class="import-secondary">
+                {m.import_wrong_source_description({ source: sourceConfig.name })}
+              </p>
+            </div>
+          {:else}
+            <p>{importState.error ?? m.import_error_generic()}</p>
+          {/if}
           <div class="import-actions">
             <button class="import-btn import-btn--secondary" onclick={reset}>
               {m.button_text_try_again()}
             </button>
+            {#if matchingConfig}
+              <button
+                class="import-btn import-btn--primary"
+                onclick={() => importAs(matchingConfig.id)}
+              >
+                {m.button_text_import_as({ source: matchingConfig.name })}
+              </button>
+            {/if}
           </div>
         </div>
       {/if}
@@ -556,6 +604,16 @@
     p {
       margin: 0;
       color: var(--color-text-primary);
+    }
+  }
+
+  .import-wrong-source {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xxs);
+
+    .import-secondary {
+      color: var(--color-text-secondary);
     }
   }
 
