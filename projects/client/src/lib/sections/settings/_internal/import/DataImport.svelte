@@ -30,6 +30,7 @@
   import { syncToTrakt } from '../../import/syncToTrakt.ts';
   import ImportComplete from './ImportComplete.svelte';
   import ImportGuide from './ImportGuide.svelte';
+  import RateLimitNote from './RateLimitNote.svelte';
   import SettingsBlock from '../SettingsBlock.svelte';
   import SettingsRow from '../SettingsRow.svelte';
 
@@ -418,6 +419,7 @@
           <div class="import-progress">
             <div class="import-progress-fill" style:width="{matchPercent}%"></div>
           </div>
+          <RateLimitNote />
         </div>
       {/if}
 
@@ -435,6 +437,7 @@
           <div class="import-progress">
             <div class="import-progress-fill" style:width="{progressPercent}%"></div>
           </div>
+          <RateLimitNote />
         </div>
       {/if}
 
