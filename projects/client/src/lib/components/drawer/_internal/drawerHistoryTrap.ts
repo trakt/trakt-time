@@ -10,12 +10,22 @@ type TrapEntry = {
 let entries: ReadonlyArray<TrapEntry> = [];
 let latestUrl = new URL('about:blank');
 let onJumpLanded: (() => void) | undefined;
+let pendingPush: Promise<void> = Promise.resolve();
 let isRemovalQueued = false;
 let ownNavigationHref: string | undefined;
 
 const openIds = () => page.state.drawerTraps ?? [];
 const isLive = (id: string) => entries.some((entry) => entry.id === id);
 const isOnTop = (id: string) => openIds().at(-1) === id;
+const poppedEntries = () => {
+  const open = new Set(openIds());
+  return entries.filter((entry) => !open.has(entry.id));
+};
+
+// SvelteKit resolves the route of a shallow entry before it updates
+// `page.state`, which can be after our own popstate listener has run.
+const whenPageStateSettles = () =>
+  new Promise((resolve) => setTimeout(resolve, 0));
 
 const markOwnNavigation = (url: URL) => {
   ownNavigationHref = url.href;
@@ -34,9 +44,8 @@ const keepLatestUrl = async () => {
   markOwnNavigation(latestUrl);
   // eslint-disable-next-line svelte/no-navigation-without-resolve
   await goto(latestUrl, {
-    replaceState: true,
-    noScroll: true,
-    keepFocus: true,
+    replace: true,
+    reset: false,
     state: page.state,
   });
 };
@@ -46,19 +55,11 @@ const jumpBack = (steps: number, onLanded: () => void) => {
   globalThis.history.go(-steps);
 };
 
-const handlePop = (event: PopStateEvent) => {
-  if (onJumpLanded) {
-    const landed = onJumpLanded;
-    onJumpLanded = undefined;
-    landed();
-    return;
-  }
-
-  const open = new Set(openIds());
-  const popped = entries.filter((entry) => !open.has(entry.id));
-  if (popped.length === 0) return;
-
-  entries = entries.filter((entry) => open.has(entry.id));
+const closePopped = (
+  popped: ReadonlyArray<TrapEntry>,
+  event: PopStateEvent,
+) => {
+  entries = entries.filter((entry) => !popped.includes(entry));
   if (event.hasUAVisualTransition) {
     popped.forEach((entry) => entry.onBrowserTransition?.());
   }
@@ -71,24 +72,45 @@ const handlePop = (event: PopStateEvent) => {
   );
 };
 
+const handlePop = async (event: PopStateEvent) => {
+  if (onJumpLanded) {
+    const landed = onJumpLanded;
+    onJumpLanded = undefined;
+    await whenPageStateSettles();
+    landed();
+    return;
+  }
+
+  const popped = poppedEntries();
+  if (popped.length > 0) {
+    closePopped(popped, event);
+    return;
+  }
+
+  await whenPageStateSettles();
+  const settled = poppedEntries();
+  if (settled.length > 0) closePopped(settled, event);
+};
+
 const push = (
   onPop: TrapEntry['onPop'],
   onBrowserTransition?: TrapEntry['onBrowserTransition'],
 ) => {
   globalThis.addEventListener('popstate', handlePop);
 
-  latestUrl = new URL(page.url);
+  latestUrl = new URL(page.url.href);
   const entry = { id: crypto.randomUUID(), onPop, onBrowserTransition };
   entries = [...entries, entry];
-  pushState('', {
+  pendingPush = pushState('', {
     ...page.state,
     drawerTraps: entries.map(({ id }) => id),
-  });
+  }).catch(() => undefined);
 
   return entry.id;
 };
 
-const jumpOverRemoved = () => {
+const jumpOverRemoved = async () => {
+  await pendingPush;
   isRemovalQueued = false;
 
   const ids = openIds();
@@ -99,7 +121,7 @@ const jumpOverRemoved = () => {
   const removed = ids.length - (lastLiveIndex + 1);
   if (removed === 0) return;
 
-  latestUrl = new URL(page.url);
+  latestUrl = new URL(page.url.href);
   jumpBack(removed, keepLatestUrl);
 };
 
@@ -114,12 +136,12 @@ const remove = (id: string) => {
 };
 
 const restore = () => {
-  latestUrl = new URL(page.url);
+  latestUrl = new URL(page.url.href);
   const ids = entries.map(({ id }) => id);
   const open = new Set(openIds());
   if (ids.every((id) => open.has(id))) return;
 
-  replaceState('', { ...page.state, drawerTraps: ids });
+  replaceState('', { ...page.state, drawerTraps: ids }).catch(() => undefined);
 };
 
 const activeEntry = () => {
@@ -148,9 +170,8 @@ const replaceUrl = (url: URL) => {
   markOwnNavigation(url);
   // eslint-disable-next-line svelte/no-navigation-without-resolve
   return goto(url, {
-    replaceState: true,
-    noScroll: true,
-    keepFocus: true,
+    replace: true,
+    reset: false,
     state: page.state,
   });
 };

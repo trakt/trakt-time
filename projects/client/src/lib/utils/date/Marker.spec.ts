@@ -10,7 +10,7 @@ async function importMarker() {
 describe('Marker', () => {
   beforeEach(() => {
     vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
+    vi.doMock('$app/env', () => ({ browser: true }));
     localStorage.clear();
     vi.useFakeTimers();
     vi.setSystemTime(T0);

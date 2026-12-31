@@ -15,9 +15,9 @@
     }
 
     const cleanUrl = () => {
-      const url = new URL(page.url);
+      const url = new URL(page.url.href);
       url.searchParams.delete('session_id');
-      goto(url, { replaceState: true, keepFocus: true, noScroll: true });
+      goto(url, { replace: true, reset: false });
     };
 
     confirmCheckout(sessionId).then(cleanUrl, () => undefined);

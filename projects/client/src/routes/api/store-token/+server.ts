@@ -2,7 +2,7 @@ import { OIDC_AUTH_COOKIE_NAME } from '$lib/features/auth/handle.ts';
 import type { OidcAuthToken } from '$lib/features/auth/models/OidcAuthToken.ts';
 import { IS_PROD } from '$lib/utils/env/index.ts';
 import { time } from '$lib/utils/timing/time.ts';
-import { json, type RequestHandler } from '@sveltejs/kit';
+import type { RequestHandler } from '@sveltejs/kit';
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
   // Client disconnected before the body finished streaming
@@ -24,5 +24,5 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
     maxAge,
   });
 
-  return json({ ok: true });
+  return Response.json({ ok: true });
 };

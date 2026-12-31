@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 export function computeVariable(variable: string): string | Nil {
   if (!browser) return;

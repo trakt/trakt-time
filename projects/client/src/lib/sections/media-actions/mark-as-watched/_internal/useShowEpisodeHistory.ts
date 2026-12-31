@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';

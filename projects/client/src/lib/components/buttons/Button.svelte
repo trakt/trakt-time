@@ -90,8 +90,7 @@
     use:appendGlobalParameters={href}
     use:disableNavigation={rest.disabled}
     use:appendTestId
-    data-sveltekit-keepfocus
-    data-sveltekit-noscroll={noscroll}
+    data-sveltekit-reset={noscroll ? 'false' : undefined}
     data-sveltekit-replacestate={replacestate}
     class="trakt-button trakt-button-link"
     class:trakt-link-active={$isActive}

@@ -33,8 +33,7 @@
   {target}
   use:triggerWithKeyboard
   use:appendGlobalParameters={href}
-  data-sveltekit-keepfocus
-  data-sveltekit-noscroll={noscroll}
+  data-sveltekit-reset={noscroll ? 'false' : undefined}
   data-sveltekit-replacestate={replacestate}
   tabindex={focusable ? 0 : -1}
   data-color={color}

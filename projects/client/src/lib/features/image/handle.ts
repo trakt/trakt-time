@@ -1,7 +1,7 @@
 import { ImageEndpoint } from '$lib/features/image/ImageEndpoint.ts';
 import { error } from '$lib/utils/console/print.ts';
 import { IS_PROD } from '$lib/utils/env/index.ts';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { Buffer } from 'node:buffer';
 import type { SerializedImageResponse } from './models/SerializedImageResponse.ts';
 

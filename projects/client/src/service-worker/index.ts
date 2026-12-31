@@ -13,17 +13,13 @@ import {
   NetworkFirst,
   StaleWhileRevalidate,
 } from 'workbox-strategies';
-import { LOCALE_COOKIE_NAME } from './lib/features/i18n/constants.ts';
-import { time } from './lib/utils/timing/time.ts';
-import { CacheKey } from './worker/CacheKey.ts';
+import { LOCALE_COOKIE_NAME } from '../lib/features/i18n/constants.ts';
+import { time } from '../lib/utils/timing/time.ts';
+import { CacheKey } from '../worker/CacheKey.ts';
 
 declare global {
   interface ServiceWorkerGlobalScope {
     __WB_DISABLE_DEV_LOGS: boolean;
-    // Cookie Store API: present on Chromium, absent on Safari/Firefox.
-    cookieStore?: {
-      get(name: string): Promise<{ value: string } | null>;
-    };
   }
 }
 
@@ -61,7 +57,7 @@ setCatchHandler(async ({ event, request, url }) => {
 
   // Try network as a safe fallback so the page still loads
   try {
-    return await fetch(request || event.request);
+    return await fetch(request || (event as FetchEvent).request);
   } catch (err) {
     console.error('Network fallback also failed:', err);
     // Return a 503 response rather than letting respondWith reject.
@@ -96,7 +92,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-addEventListener('message', (event) => {
+self.addEventListener('message', (event) => {
   if (event.data?.type === WorkerMessage.CacheBust) {
     event.waitUntil(removeNavigationCache());
   }

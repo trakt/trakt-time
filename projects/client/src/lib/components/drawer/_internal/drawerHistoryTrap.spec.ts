@@ -46,18 +46,20 @@ vi.mock('$app/navigation', () => ({
     const entry = { url: toUrl(url), state };
     browser.entries = [...browser.entries.slice(0, browser.index + 1), entry];
     browser.index += 1;
+    return Promise.resolve();
   }),
   replaceState: vi.fn((url: string | URL, state: App.PageState) => {
     browser.entries = replaceAt({
       url: toUrl(url),
       state,
     });
+    return Promise.resolve();
   }),
 }));
 
 const PAGE_URL = 'https://trakt.tv/movies/heretic-2024';
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const go = vi.fn((delta = 0) => {
   browser.index += delta;
@@ -187,6 +189,22 @@ describe('drawerHistoryTrap', () => {
     expect(trap.isActive(parentId)).toBe(true);
   });
 
+  it('should close the top drawer when the page state updates after popstate', async () => {
+    const trap = await loadTrap();
+    const onPopParent = vi.fn();
+    const onPopChild = vi.fn();
+    const parentId = trap.push(onPopParent);
+    trap.push(onPopChild);
+
+    globalThis.dispatchEvent(new PopStateEvent('popstate'));
+    browser.index -= 1;
+    await settle();
+
+    expect(onPopChild).toHaveBeenCalledOnce();
+    expect(onPopParent).not.toHaveBeenCalled();
+    expect(trap.isActive(parentId)).toBe(true);
+  });
+
   it('should close stacked drawers topmost first when history jumps past both', async () => {
     const trap = await loadTrap();
     const closed: string[] = [];
@@ -293,6 +311,19 @@ describe('drawerHistoryTrap', () => {
 
       expect(go).not.toHaveBeenCalled();
       expect(trap.isActive(childId)).toBe(true);
+    });
+
+    it('should still step back for later drawers after a push was refused', async () => {
+      const { pushState } = await import('$app/navigation');
+      const trap = await loadTrap();
+      vi.mocked(pushState).mockRejectedValueOnce(new Error('no route'));
+      trap.remove(trap.push(vi.fn()));
+      await settle();
+
+      trap.remove(trap.push(vi.fn()));
+      await settle();
+
+      expect(go).toHaveBeenCalledExactlyOnceWith(-1);
     });
 
     it('should ignore unknown ids', async () => {

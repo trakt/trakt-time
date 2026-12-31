@@ -1,12 +1,12 @@
-import { env } from '$env/dynamic/private';
-import type { Handle } from '@sveltejs/kit';
+import { TYPESENSE_CLIENT_KEY, TYPESENSE_SERVER } from '$app/env/private';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { createSearcher } from '../../requests/search/createSearcher.ts';
 import { DEFAULT_SEARCH_LIMIT } from '../../utils/constants.ts';
 import { time } from '../../utils/timing/time.ts';
 
 export const handle: Handle = ({ event, resolve }) => {
-  const typesenseKey = env.TYPESENSE_CLIENT_KEY ?? '';
-  const typesenseServer = env.TYPESENSE_SERVER ?? '';
+  const typesenseKey = TYPESENSE_CLIENT_KEY ?? '';
+  const typesenseServer = TYPESENSE_SERVER ?? '';
 
   const typesense = createSearcher({
     key: typesenseKey ?? '',
@@ -47,7 +47,7 @@ export const handle: Handle = ({ event, resolve }) => {
       },
       people: peopleSearchKey,
     },
-    server: env.TYPESENSE_SERVER ?? '',
+    server: TYPESENSE_SERVER ?? '',
   };
 
   return resolve(event);

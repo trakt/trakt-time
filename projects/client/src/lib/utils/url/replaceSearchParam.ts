@@ -1,7 +1,7 @@
 import { goto } from '$app/navigation';
 
 type ReplaceSearchParamParams = {
-  url: URL;
+  url: Pick<URL, 'href'>;
   key: string;
   value: string;
 };
@@ -11,7 +11,7 @@ export function replaceSearchParam({
   key,
   value,
 }: ReplaceSearchParamParams) {
-  const next = new URL(url);
+  const next = new URL(url.href);
   next.searchParams.set(key, value);
-  return goto(next, { replaceState: true, noScroll: true, keepFocus: true });
+  return goto(next, { replace: true, reset: false });
 }

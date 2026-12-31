@@ -2,7 +2,7 @@ import '$lib/polyfills/at.ts';
 import '$lib/polyfills/findLastIndex.ts';
 import '$lib/polyfills/toSorted.ts';
 import { safeSessionStorage } from '$lib/utils/storage/safeStorage.ts';
-import type { HandleClientError } from '@sveltejs/kit';
+import type { HandleClientError } from '@sveltejs/kit/hooks';
 
 // FIXME remove once we have custom paraglide handling for this
 // Remove PARAGLIDE_LOCALE cookie if it appears multiple times

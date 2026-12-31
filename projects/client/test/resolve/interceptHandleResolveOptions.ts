@@ -1,5 +1,5 @@
 import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
-import type { Handle, ResolveOptions } from '@sveltejs/kit';
+import type { Handle, ResolveOptions } from '@sveltejs/kit/hooks';
 
 export function interceptHandleResolveOptions(
   handle: Handle,

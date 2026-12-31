@@ -18,9 +18,8 @@
   function onInput(event: Event) {
     const term = (event.target as HTMLInputElement).value;
     goto(toDiscoverSearchUrl(term), {
-      replaceState: isOnDiscover,
-      keepFocus: true,
-      noScroll: true,
+      replace: isOnDiscover,
+      reset: false,
     });
   }
 

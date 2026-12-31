@@ -5,7 +5,7 @@ import { load } from './+page.ts';
 const environment = vi.hoisted(() => ({ browser: true }));
 const crawler = vi.hoisted(() => ({ fetchForCrawler: vi.fn() }));
 
-vi.mock('$app/environment', () => environment);
+vi.mock('$app/env', () => environment);
 vi.mock('$lib/features/seo/requests/fetchMovieForCrawler.ts', () => ({
   fetchMovieForCrawler: crawler.fetchForCrawler,
 }));

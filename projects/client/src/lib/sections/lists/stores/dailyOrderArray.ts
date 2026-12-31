@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { safeLocalStorage } from '$lib/utils/storage/safeStorage.ts';
 import { type MonoTypeOperatorFunction } from 'rxjs';
 import { tap } from 'rxjs/operators';

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { createSocket } from './createSocket.ts';
 import { destroySocket } from './destroySocket.ts';
 

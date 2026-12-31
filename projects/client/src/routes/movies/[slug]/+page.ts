@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { fetchMovieForCrawler } from '$lib/features/seo/requests/fetchMovieForCrawler.ts';
 import { movieSummaryQuery } from '$lib/requests/queries/movies/movieSummaryQuery.ts';
 import type { PageLoad } from './$types.ts';

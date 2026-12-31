@@ -7,7 +7,7 @@ const crawler = vi.hoisted(() => ({
   fetchEpisode: vi.fn(),
 }));
 
-vi.mock('$app/environment', () => environment);
+vi.mock('$app/env', () => environment);
 vi.mock('$lib/features/seo/requests/fetchShowForCrawler.ts', () => ({
   fetchShowForCrawler: crawler.fetchShow,
 }));

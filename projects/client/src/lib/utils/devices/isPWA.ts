@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { safeSessionStorage } from '$lib/utils/storage/safeStorage.ts';
 
 export function isPWA() {

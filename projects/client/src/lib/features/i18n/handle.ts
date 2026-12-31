@@ -11,7 +11,7 @@ import { overwriteServerAsyncLocalStorage } from '$lib/paraglide/runtime.js';
 import { isBotAgent } from '$lib/utils/devices/isBotAgent.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 export const LANG_PLACEHOLDER = '"%paraglide.lang%"';
 export const DIR_PLACEHOLDER = '"%paraglide.textDirection%"';

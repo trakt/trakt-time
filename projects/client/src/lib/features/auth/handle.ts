@@ -1,4 +1,5 @@
-import { type Handle, type RequestEvent } from '@sveltejs/kit';
+import type { RequestEvent } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import type { OidcAuthToken } from './models/OidcAuthToken.ts';
 
 export const OIDC_AUTH_COOKIE_NAME = 'trakt-oidc-auth';
