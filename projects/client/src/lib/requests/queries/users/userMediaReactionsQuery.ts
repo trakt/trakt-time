@@ -1,3 +1,4 @@
+import { toPathValue } from '$lib/requests/_internal/toPathValue.ts';
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -36,7 +37,7 @@ const userMediaReactionsRequest = async ({
 }: UserMediaReactionsParams) => {
   const response = await rawApiFetch({
     fetch,
-    path: `/v3/users/me/${type}/${id}`,
+    path: `/v3/users/me/${type}/${toPathValue(id)}`,
   });
 
   return response.ok

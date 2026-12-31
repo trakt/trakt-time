@@ -1,3 +1,4 @@
+import { toPathValue } from '$lib/requests/_internal/toPathValue.ts';
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { time } from '$lib/utils/timing/time.ts';
@@ -20,7 +21,7 @@ const userMovieListIdsRequest = async ({
 }: UserMovieListIdsParams) => {
   const response = await rawApiFetch({
     fetch,
-    path: `/v3/movies/${slug}/me/lists`,
+    path: `/v3/movies/${toPathValue(slug)}/me/lists`,
   });
 
   const body = response.ok ? await response.json() : [];
