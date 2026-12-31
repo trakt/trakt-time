@@ -13,6 +13,7 @@
   import { useIsWatched } from '$lib/sections/media-actions/mark-as-watched/useIsWatched.ts';
   import { toCompactAge } from '$lib/utils/date/toCompactAge.ts';
   import { createSafeMarked } from '$lib/utils/markdown/createSafeMarked.ts';
+  import { renderMarkdown } from '$lib/utils/markdown/renderMarkdown.ts';
   import { formatStars, toStarsFromUserRating } from '$lib/utils/rating/toStars.ts';
   import CommentGif from './_internal/CommentGif.svelte';
   import { revealSpoilers } from './_internal/revealSpoilers.ts';
@@ -66,7 +67,11 @@
   const hasText = $derived(comment.comment.trim().length > 0);
 
   const html = $derived(
-    marked.parse(comment.comment, { gfm: true, breaks: true }) as string,
+    renderMarkdown(
+      () =>
+        marked.parse(comment.comment, { gfm: true, breaks: true, async: false }),
+      comment.comment,
+    ),
   );
 
   $effect(() => {

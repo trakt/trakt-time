@@ -131,6 +131,14 @@ describe('CommentCard', () => {
     );
   });
 
+  it('should show a comment it cannot format as plain text', () => {
+    const comment = `${'>'.repeat(20_000)} deep`;
+    const { body } = renderCard({ comment });
+
+    expect(body().querySelector('blockquote')).toBeNull();
+    expect(body().textContent?.trim()).toBe(comment);
+  });
+
   it('should reveal an inline spoiler on tap', async () => {
     const { body } = renderCard({ comment: 'a [spoiler]secret[/spoiler] b' });
     const spoiler = body().querySelector('.trakt-spoiler') as HTMLElement;
