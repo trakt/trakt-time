@@ -27,7 +27,7 @@ class FetchError<TInput> extends Error {
             status,
             message:
               status === 503 && typeof body === 'object'
-                ? body.message
+                ? body?.message
                 : undefined,
           },
         }),
