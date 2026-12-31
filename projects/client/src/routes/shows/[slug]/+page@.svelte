@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import { hasEnded } from '$lib/utils/media/hasEnded.ts';
   import SeoHead from '$lib/features/seo/SeoHead.svelte';
   import { toShowSeo } from '$lib/features/seo/media/toShowSeo.ts';
@@ -189,7 +193,13 @@
 
       <div class="summary-main">
         <div class="summary-header">
-          <img class="summary-header-poster" src={show.poster.url.medium} alt="" loading="lazy" />
+          <img
+            class="summary-header-poster"
+            src={toInitialPosterSrc(show.poster.url.medium)}
+            {@attach posterSource(show.poster.url.medium)}
+            alt=""
+            loading="lazy"
+          />
           <div class="summary-info">
             <h1 class="summary-title">{intl?.title ?? show.title}</h1>
             <div class="summary-meta">

@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import SeoHead from '$lib/features/seo/SeoHead.svelte';
   import { toMovieSeo } from '$lib/features/seo/media/toMovieSeo.ts';
   import type { PageProps } from './$types.ts';
@@ -178,7 +182,13 @@
 
       <div class="summary-main">
         <div class="summary-header">
-          <img class="summary-header-poster" src={movie.poster.url.medium} alt="" loading="lazy" />
+          <img
+            class="summary-header-poster"
+            src={toInitialPosterSrc(movie.poster.url.medium)}
+            {@attach posterSource(movie.poster.url.medium)}
+            alt=""
+            loading="lazy"
+          />
           <div class="summary-info">
             <h1 class="summary-title">{intl?.title ?? movie.title}</h1>
             <div class="summary-meta">

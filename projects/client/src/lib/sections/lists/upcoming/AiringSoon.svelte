@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import { languageTag } from '$lib/features/i18n/index.ts';
   import * as m from '$lib/paraglide/messages.js';
   import { upcomingEpisodesQuery } from '$lib/requests/queries/calendars/upcomingEpisodesQuery.ts';
@@ -45,7 +49,12 @@
           class="airing-soon-entry"
           href={UrlBuilder.episode(entry.show.slug, entry.season, entry.number)}
         >
-          <img src={entry.show.poster.url.thumb} alt="" loading="lazy" />
+          <img
+            src={toInitialPosterSrc(entry.show.poster.url.thumb)}
+            {@attach posterSource(entry.show.poster.url.thumb)}
+            alt=""
+            loading="lazy"
+          />
           <span class="airing-soon-text">
             <span class="airing-soon-title">{entry.show.title}</span>
             <span class="airing-soon-meta">

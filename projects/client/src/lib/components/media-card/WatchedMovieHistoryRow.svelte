@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import TrackIcon from '$lib/components/icons/TrackIcon.svelte';
   import type { MovieActivityHistory } from '$lib/requests/queries/users/movieActivityHistoryQuery.ts';
   import { useMarkAsWatched } from '$lib/sections/media-actions/mark-as-watched/useMarkAsWatched.ts';
@@ -30,7 +34,12 @@
 <article class="media-row" data-variant="history">
   <a href={movieUrl} aria-label={entry.movie.title} class="media-row-thumb-link">
     <div class="media-row-thumb">
-      <img src={entry.movie.poster.url.thumb} alt={entry.movie.title} loading="lazy" />
+      <img
+        src={toInitialPosterSrc(entry.movie.poster.url.thumb)}
+        {@attach posterSource(entry.movie.poster.url.thumb)}
+        alt={entry.movie.title}
+        loading="lazy"
+      />
     </div>
   </a>
 

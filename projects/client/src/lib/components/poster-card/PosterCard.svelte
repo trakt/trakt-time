@@ -1,5 +1,6 @@
 <script lang="ts">
   import CrossOriginImage from '$lib/features/image/components/CrossOriginImage.svelte';
+  import { BLANK_POSTER } from '$lib/features/image/posterSource.ts';
   import HeartIcon from '$lib/components/icons/HeartIcon.svelte';
   import Link from '$lib/components/link/Link.svelte';
   import { useFavorites } from '$lib/sections/media-actions/favorite/useFavorites.ts';
@@ -33,7 +34,9 @@
     const poster = frame;
     const adding = addToWatchlist();
     if (poster && (await watchlistDelight.claim())) {
-      flyToWatchlist({ poster, imageUrl: posterUrl, type });
+      const shown = poster.querySelector('img')?.getAttribute('src');
+      const imageUrl = shown && shown !== BLANK_POSTER ? shown : posterUrl;
+      flyToWatchlist({ poster, imageUrl, type });
     }
     await adding;
   }

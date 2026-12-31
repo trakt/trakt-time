@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import TrackIcon from '$lib/components/icons/TrackIcon.svelte';
   import { onMount } from 'svelte';
   import { firstValueFrom } from 'rxjs';
@@ -100,7 +104,12 @@
 <article class="media-row episode-card" class:is-new-season={isGlowing}>
   <a href={episodeUrl} aria-label={entry.title} class="media-row-thumb-link">
     <div class="media-row-thumb">
-      <img src={entry.show.poster.url.thumb} alt={entry.show.title} loading="lazy" />
+      <img
+        src={toInitialPosterSrc(entry.show.poster.url.thumb)}
+        {@attach posterSource(entry.show.poster.url.thumb)}
+        alt={entry.show.title}
+        loading="lazy"
+      />
       {#if badgeLabel}
         <span class="media-row-thumb-tag">{badgeLabel}</span>
       {/if}

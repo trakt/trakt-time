@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import { browser } from '$app/env';
   import { useTrendingList } from '$lib/sections/lists/trending/useTrendingList.ts';
   import * as m from '$lib/paraglide/messages.js';
@@ -23,7 +27,8 @@
       {#each posters as item, i (item.id)}
         <img
           class="login-gate-poster"
-          src={item.poster.url.thumb}
+          src={toInitialPosterSrc(item.poster.url.thumb)}
+          {@attach posterSource(item.poster.url.thumb)}
           alt=""
           style:--offset={i - CENTER_INDEX}
         />

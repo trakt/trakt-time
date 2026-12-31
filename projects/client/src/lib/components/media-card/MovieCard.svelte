@@ -1,4 +1,8 @@
 <script lang="ts">
+  import {
+    posterSource,
+    toInitialPosterSrc,
+  } from '$lib/features/image/posterSource.ts';
   import TrackIcon from '$lib/components/icons/TrackIcon.svelte';
   import { useMarkAsWatched } from '$lib/sections/media-actions/mark-as-watched/useMarkAsWatched.ts';
   import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
@@ -40,7 +44,12 @@
 <article class="media-row">
   <a href={movieUrl} aria-label={entry.title} class="media-row-thumb-link">
     <div class="media-row-thumb">
-      <img src={entry.poster.url.thumb} alt={entry.title} loading="lazy" />
+      <img
+        src={toInitialPosterSrc(entry.poster.url.thumb)}
+        {@attach posterSource(entry.poster.url.thumb)}
+        alt={entry.title}
+        loading="lazy"
+      />
       {#if isUpcoming}
         <CountdownBadge releaseDate={entry.effectiveReleaseDate} />
       {/if}
