@@ -9,16 +9,19 @@ const baseSchema = z.object({
   episodeCount: z.number().optional(),
 });
 
+const HeadshotSchema = z.object({
+  url: ImageUrlsSchema,
+});
+
 export const CrewMemberSchema = baseSchema.extend({
   jobs: z.array(z.string()),
+  headshot: HeadshotSchema,
 });
 export type CrewMember = z.infer<typeof CrewMemberSchema>;
 
 export const CastMemberSchema = baseSchema.extend({
   characterName: z.string(),
-  headshot: z.object({
-    url: ImageUrlsSchema,
-  }),
+  headshot: HeadshotSchema,
 });
 export type CastMember = z.infer<typeof CastMemberSchema>;
 

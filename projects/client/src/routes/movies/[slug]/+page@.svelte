@@ -231,7 +231,12 @@
           </RenderFor>
         </div>
 
-        <CastSection {cast} isLoading={castLoading} />
+        <CastSection
+          type="movie"
+          {cast}
+          crew={$peopleQuery.data}
+          isLoading={castLoading}
+        />
 
         <section class="summary-section">
           <h2 class="summary-section-title">{m.header_more_like_this()}</h2>

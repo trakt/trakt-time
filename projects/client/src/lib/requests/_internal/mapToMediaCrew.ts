@@ -40,6 +40,7 @@ function toCrewMember(crewResponse: CrewResponse): CrewMember {
   return {
     ...toMember(crewResponse),
     jobs: crewResponse.jobs,
+    headshot: mapToHeadshot(crewResponse.person.images),
   };
 }
 

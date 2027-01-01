@@ -31,7 +31,7 @@ const episodePeopleRequest = ({
   });
 
 export const episodePeopleQuery = defineQuery({
-  key: 'episodePeople',
+  key: 'episodePeople:v2',
   invalidations: [],
   dependencies: (params) => [
     params.slug,

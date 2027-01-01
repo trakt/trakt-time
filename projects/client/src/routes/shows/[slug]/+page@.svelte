@@ -267,7 +267,13 @@
           </section>
         {/if}
 
-        <CastSection {cast} {guestStars} isLoading={castLoading} />
+        <CastSection
+          type="show"
+          {cast}
+          crew={$peopleQuery.data}
+          {guestStars}
+          isLoading={castLoading}
+        />
 
         <section class="summary-section">
           <h2 class="summary-section-title">{m.header_more_like_this()}</h2>
