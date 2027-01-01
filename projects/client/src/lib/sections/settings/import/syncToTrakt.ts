@@ -1,5 +1,7 @@
+import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
 import { api } from '$lib/requests/api.ts';
 import { SYNC_CHUNK_SIZE } from '$lib/sections/settings/sync/constants/index.ts';
+import { HttpStatusError } from '$lib/sections/settings/sync/HttpStatusError.ts';
 import { createSyncRunner } from '$lib/sections/settings/sync/createSyncRunner.ts';
 import { chunk } from '$lib/utils/array/chunk.ts';
 import type { SyncEngineCallbacks } from '../sync/models/SyncEngineCallbacks.ts';
@@ -8,6 +10,7 @@ import { buildFavoritesPayload } from './engine/buildFavoritesPayload.ts';
 import { buildHistoryPayload } from './engine/buildHistoryPayload.ts';
 import { buildRatingsPayload } from './engine/buildRatingsPayload.ts';
 import { buildWatchlistPayload } from './engine/buildWatchlistPayload.ts';
+import { createHistorySender } from './engine/createHistorySender.ts';
 import { findNotFoundItems } from './engine/findNotFoundItems.ts';
 import { matchMovies } from './engine/matchMovies.ts';
 import { matchShows } from './engine/matchShows.ts';
@@ -32,6 +35,23 @@ type SyncRunner = ReturnType<typeof createSyncRunner>['run'];
 
 // Personal lists are few; one large page covers reuse-by-name lookup.
 const ALL_LISTS_PAGE_SIZE = 1000;
+
+const fetchFresh: typeof fetch = (input, init) =>
+  globalThis.fetch(input, { ...init, cache: 'no-store' });
+
+async function readPlayCount(): Promise<number | null> {
+  const { status, headers } = await api({
+    fetch: fetchFresh,
+  }).users.history.all({
+    params: { id: 'me' },
+    query: { limit: 1, page: 1 },
+  });
+  if (status === 429) throw new HttpStatusError({ status, headers });
+  if (status !== 200) return null;
+
+  const meta = extractPageMeta(headers);
+  return meta.type === 'paginated' ? (meta.itemCount ?? null) : null;
+}
 
 type RunCollectingNotFoundParams<TPayload, TResponse> = {
   items: ReadonlyArray<UniversalImportItem>;
@@ -211,11 +231,17 @@ export async function syncToTrakt(
     const { run: retryRun, getErrorCount: getRetryErrorCount } =
       createSyncRunner({ onProgress: NOOP_FN, onError, signal });
 
+    const historySender = createHistorySender({
+      send: (payload) => client.sync.history.add({ body: payload }),
+      readPlayCount,
+      signal,
+    });
+
     const historyNotFound = await runCollectingNotFound({
       items: historyItems,
       run,
       buildPayload: (batch) => buildHistoryPayload(batch, episodeMatch),
-      sendRequest: (payload) => client.sync.history.add({ body: payload }),
+      sendRequest: historySender.send,
     });
 
     const retryItems = new Set(
@@ -225,7 +251,7 @@ export async function syncToTrakt(
       items: [...retryItems],
       run: retryRun,
       buildPayload: (batch) => buildHistoryPayload(batch, 'positional'),
-      sendRequest: (payload) => client.sync.history.add({ body: payload }),
+      sendRequest: historySender.send,
     });
 
     const watchlistNotFound = await runCollectingNotFound({
@@ -263,6 +289,7 @@ export async function syncToTrakt(
     onComplete?.(!signal?.aborted);
     return {
       errorCount: getErrorCount() + getRetryErrorCount(),
+      hasUnconfirmedPlays: historySender.hasUnconfirmedPlays(),
       unresolved: [...unresolved, ...notFound],
       ambiguous,
     };

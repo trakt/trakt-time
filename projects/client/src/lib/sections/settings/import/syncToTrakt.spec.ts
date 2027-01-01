@@ -4,6 +4,7 @@ import {
   afterAll,
   afterEach,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   it,
@@ -13,6 +14,9 @@ import type { UniversalImportItem } from './ImportTypes.ts';
 import { syncToTrakt } from './syncToTrakt.ts';
 
 vi.mock('$lib/utils/retry/retryDelay.ts', () => ({ retryDelay: () => 0 }));
+vi.mock('$lib/utils/timing/delay.ts', () => ({
+  delay: () => Promise.resolve(),
+}));
 
 const server = setupServer();
 
@@ -21,6 +25,7 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 const HISTORY_URL = 'http://localhost/sync/history';
+const HISTORY_LIST_URL = 'http://localhost/users/me/history';
 const WATCHLIST_URL = 'http://localhost/sync/watchlist';
 const FAVORITES_URL = 'http://localhost/sync/favorites';
 
@@ -56,10 +61,28 @@ function respondInOrder(url: string, responses: ReadonlyArray<() => Response>) {
   return bodies;
 }
 
+function respondWithPlayCounts(counts: ReadonlyArray<number>) {
+  const remaining = [...counts];
+  server.use(
+    http.get(HISTORY_LIST_URL, () => {
+      const count = remaining.length > 1 ? remaining.shift() : remaining.at(0);
+      return HttpResponse.json([], {
+        headers: {
+          'x-pagination-page': '1',
+          'x-pagination-page-count': `${count}`,
+          'x-pagination-item-count': `${count}`,
+        },
+      });
+    }),
+  );
+}
+
 const created = (body: object) => () =>
   HttpResponse.json(body, { status: 201 });
 
 describe('syncToTrakt', () => {
+  beforeEach(() => respondWithPlayCounts([10]));
+
   describe('history not found', () => {
     it('should retry a not found episode by show, season and number', async () => {
       const bodies = respondInOrder(HISTORY_URL, [
@@ -254,12 +277,12 @@ describe('syncToTrakt', () => {
     });
 
     it('should count a batch as failed when the status stays non 2xx', async () => {
-      const bodies = respondInOrder(HISTORY_URL, [
+      const bodies = respondInOrder(WATCHLIST_URL, [
         () => new HttpResponse(null, { status: 500 }),
       ]);
       const onError = vi.fn();
 
-      const result = await syncToTrakt([episode], {
+      const result = await syncToTrakt([{ ...episode, action: 'watchlist' }], {
         onProgress: vi.fn(),
         onError,
       });
@@ -268,6 +291,19 @@ describe('syncToTrakt', () => {
       expect(onError).toHaveBeenCalledWith('Request failed with status 500');
       expect(result.errorCount).toBe(1);
       expect(result.unresolved).toEqual([]);
+    });
+
+    it('should not save plays twice when the first try got through', async () => {
+      const bodies = respondInOrder(HISTORY_URL, [
+        () => new HttpResponse(null, { status: 504 }),
+      ]);
+      respondWithPlayCounts([10, 11]);
+
+      const result = await syncToTrakt([episode], callbacks());
+
+      expect(bodies).toHaveLength(1);
+      expect(result.errorCount).toBe(0);
+      expect(result.hasUnconfirmedPlays).toBe(false);
     });
   });
 });
