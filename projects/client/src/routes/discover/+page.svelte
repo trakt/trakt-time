@@ -131,7 +131,10 @@
       {/if}
     </div>
   {:else}
-    <DiscoverSpotlight items={$showTrendingList.slice(0, SPOTLIGHT_LIMIT)} />
+    <DiscoverSpotlight
+      items={$showTrendingList.slice(0, SPOTLIGHT_LIMIT)}
+      isLoading={$showTrendingLoading}
+    />
 
     <section class="discover-section">
       <a

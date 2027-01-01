@@ -4,7 +4,12 @@
   import type { TrendingEntry } from '$lib/sections/lists/trending/useTrendingList.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
-  const { items }: { items: ReadonlyArray<TrendingEntry> } = $props();
+  type DiscoverSpotlightProps = {
+    items: ReadonlyArray<TrendingEntry>;
+    isLoading?: boolean;
+  };
+
+  const { items, isLoading = false }: DiscoverSpotlightProps = $props();
 
   const ROTATE_MS = 8000;
 
@@ -127,6 +132,8 @@
       </div>
     {/if}
   </section>
+{:else if isLoading}
+  <div class="discover-spotlight is-loading" aria-hidden="true"></div>
 {/if}
 
 <style lang="scss">
@@ -152,7 +159,11 @@
       margin-top: var(--gap-l);
     }
 
-    &::after {
+    &.is-loading {
+      @include shimmer-bg;
+    }
+
+    &:not(.is-loading)::after {
       content: '';
       position: absolute;
       inset: 0;
