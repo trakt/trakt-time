@@ -277,7 +277,9 @@
       {/if}
 
       <CastSection
+        type="episode"
         {cast}
+        crew={$peopleQuery.data}
         {guestStars}
         isLoading={castLoading}
         emptyMessage={m.text_no_cast()}

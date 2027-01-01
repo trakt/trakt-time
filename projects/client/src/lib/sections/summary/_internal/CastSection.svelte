@@ -2,18 +2,23 @@
   import SegmentedControl from '$lib/components/segmented-control/SegmentedControl.svelte';
   import CrossOriginImage from '$lib/features/image/components/CrossOriginImage.svelte';
   import * as m from '$lib/paraglide/messages.js';
-  import type { CastMember } from '$lib/requests/models/MediaCrew.ts';
+  import type { CastMember, MediaCrew } from '$lib/requests/models/MediaCrew.ts';
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import type { CastGroupType } from './CastGroup.ts';
   import { toActiveCastGroupType, toCastGroups } from './toCastGroups.ts';
+  import { toCrewCredits } from './toCrewCredits.ts';
 
   type Props = {
+    type: 'movie' | 'show' | 'episode';
     cast: ReadonlyArray<CastMember>;
+    crew?: MediaCrew;
     guestStars?: ReadonlyArray<CastMember>;
     isLoading: boolean;
     emptyMessage?: string;
   };
 
-  const { cast, guestStars, isLoading, emptyMessage }: Props = $props();
+  const { type, cast, crew, guestStars, isLoading, emptyMessage }: Props =
+    $props();
 
   let selected = $state<CastGroupType>('main');
 
@@ -28,6 +33,38 @@
     supporting: m.header_supporting_cast,
   };
 
+  const crewCredits = $derived(
+    members.length === 0 && crew ? toCrewCredits(crew) : [],
+  );
+  const title = $derived(
+    crewCredits.length > 0 ? m.drawer_meta_info_crew() : m.header_cast(),
+  );
+
+  const people = $derived(
+    members.length > 0
+      ? members.map((member) => ({
+          key: member.key,
+          href: UrlBuilder.people(member.key),
+          name: member.name,
+          role: member.characterName,
+          headshotUrl: member.headshot.url.medium,
+        }))
+      : crewCredits.map((credit) => ({
+          key: credit.key,
+          href: UrlBuilder.people(
+            credit.key,
+            type === 'movie'
+              ? { movies: credit.position }
+              : { shows: credit.position },
+          ),
+          name: credit.name,
+          role: credit.jobs.join(', '),
+          headshotUrl: credit.headshotUrl,
+        })),
+  );
+
+  const isHidden = $derived(!isLoading && people.length === 0 && !emptyMessage);
+
   const options = $derived(
     groups.map((group) => ({
       value: group.type,
@@ -36,9 +73,9 @@
   );
 </script>
 
-<section class="media-section">
+<section class="media-section" hidden={isHidden}>
   <div class="cast-header" data-reserve={guestStars !== undefined}>
-    <h2 class="summary-section-title">{m.header_cast()}</h2>
+    <h2 class="summary-section-title">{title}</h2>
     {#if options.length > 1}
       <SegmentedControl
         label={m.header_cast()}
@@ -58,25 +95,22 @@
         </div>
       {/each}
     </div>
-  {:else if members.length > 0}
+  {:else if people.length > 0}
     {#key activeType}
-      <div class="cast-row" role="list">
-        {#each members as member, i (`${member.key}-${i}`)}
-          <a href="/people/{member.key}" class="cast-member">
+      <div class="cast-row" role="list" data-people={members.length > 0 ? "cast" : "crew"}>
+        {#each people as person, i (`${person.key}-${i}`)}
+          <a href={person.href} class="cast-member">
             <div class="cast-avatar">
-              {#if member.headshot.url.medium}
-                <CrossOriginImage
-                  src={member.headshot.url.medium}
-                  alt={member.name}
-                />
+              {#if person.headshotUrl}
+                <CrossOriginImage src={person.headshotUrl} alt={person.name} />
               {:else}
                 <div class="cast-avatar-placeholder">
-                  {member.name.charAt(0)}
+                  {person.name.charAt(0)}
                 </div>
               {/if}
             </div>
-            <p class="cast-name">{member.name}</p>
-            <p class="cast-character">{member.characterName}</p>
+            <p class="cast-name">{person.name}</p>
+            <p class="cast-character" title={person.role}>{person.role}</p>
           </a>
         {/each}
       </div>
@@ -93,6 +127,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--gap-s);
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   .cast-header {
@@ -195,6 +233,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .cast-row[data-people='crew'] .cast-character {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .cast-skeleton-avatar {

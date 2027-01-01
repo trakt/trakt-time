@@ -25,7 +25,7 @@ const showPeopleRequest = ({
   });
 
 export const showPeopleQuery = defineQuery({
-  key: 'showPeople',
+  key: 'showPeople:v2',
   invalidations: [],
   dependencies: (params) => [params.slug, params.guestStars ?? false],
   request: showPeopleRequest,

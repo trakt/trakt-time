@@ -15,6 +15,9 @@
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import * as m from '$lib/paraglide/messages.js';
   import PosterCard from '$lib/components/poster-card/PosterCard.svelte';
+  import type { CrewPosition } from '$lib/requests/models/CrewPosition.ts';
+  import { toTranslatedPosition } from '$lib/utils/formatting/string/toTranslatedPosition.ts';
+  import { toPersonCredits } from './_internal/toPersonCredits.ts';
 
   const { data }: PageProps = $props();
 
@@ -27,12 +30,22 @@
   const showCreditsQuery = $derived(useQuery(personShowCreditsQuery({ slug })));
   const movieCreditsQuery = $derived(useQuery(personMovieCreditsQuery({ slug })));
 
-  const showCredits = $derived(
-    ($showCreditsQuery.data?.get('acting') ?? []).filter((c) => c.type === 'cast'),
+  const shows = $derived(
+    toPersonCredits({
+      credits: $showCreditsQuery.data,
+      requested: page.url.searchParams.get('shows'),
+      knownFor: person?.knownFor,
+    }),
   );
-  const movieCredits = $derived(
-    ($movieCreditsQuery.data?.get('acting') ?? []).filter((c) => c.type === 'cast'),
+  const movies = $derived(
+    toPersonCredits({
+      credits: $movieCreditsQuery.data,
+      requested: page.url.searchParams.get('movies'),
+      knownFor: person?.knownFor,
+    }),
   );
+  const showCredits = $derived(shows.credits);
+  const movieCredits = $derived(movies.credits);
 
   const creditsLoading = $derived($showCreditsQuery.isLoading || $movieCreditsQuery.isLoading);
   const CREDITS_SKELETON_COUNT = 4;
@@ -51,8 +64,8 @@
   });
 
   const knownForLabel = $derived(
-    person?.knownFor
-      ? person.knownFor.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    person?.knownFor && person.knownFor !== 'unknown'
+      ? toTranslatedPosition(person.knownFor)
       : null,
   );
 </script>
@@ -63,6 +76,15 @@
     url: `${page.url.origin}${page.url.pathname}`,
   })}
 />
+
+{#snippet creditsTitle(heading: string, position: CrewPosition)}
+  <h2 class="section-title">
+    {heading}
+    {#if position !== 'acting'}
+      <span class="section-position">{toTranslatedPosition(position)}</span>
+    {/if}
+  </h2>
+{/snippet}
 
 <div class="person-page">
   <BackBar label={m.button_label_back()} variant="overlay" />
@@ -119,7 +141,7 @@
       {:else}
       {#if showCredits.length > 0}
         <section class="person-section">
-          <h2 class="section-title">{m.page_title_shows()}</h2>
+          {@render creditsTitle(m.page_title_shows(), shows.position)}
           <div class="poster-row" role="list">
             {#each showCredits as credit, i (`${credit.key}-${i}`)}
               {#if credit.media.type === 'show'}
@@ -138,7 +160,7 @@
 
       {#if movieCredits.length > 0}
         <section class="person-section">
-          <h2 class="section-title">{m.page_title_movies()}</h2>
+          {@render creditsTitle(m.page_title_movies(), movies.position)}
           <div class="poster-row" role="list">
             {#each movieCredits as credit, i (`${credit.key}-${i}`)}
               {#if credit.media.type === 'movie'}
@@ -276,6 +298,13 @@
     color: var(--color-text-primary);
     margin: 0;
     padding: 0 var(--gap-m);
+  }
+
+  .section-position {
+    margin-inline-start: var(--gap-xs);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
   }
 
   .biography {

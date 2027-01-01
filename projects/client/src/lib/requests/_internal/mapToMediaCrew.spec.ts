@@ -112,6 +112,31 @@ describe('mapToMediaCrew cast headshots', () => {
   });
 });
 
+describe('mapToMediaCrew crew headshots', () => {
+  it('should give crew members their headshot', () => {
+    const response = {
+      crew: {
+        directing: [
+          {
+            jobs: ['Director'],
+            person: {
+              name: 'Director',
+              ids: { slug: 'director', trakt: 1 },
+              images: {
+                headshot: ['media.trakt.tv/people/1/medium/headshot.webp'],
+              },
+            },
+          },
+        ],
+      },
+    } as unknown as PeopleResponse;
+
+    expect(mapToMediaCrew(response).directors.at(0)?.headshot.url.thumb).toBe(
+      'https://media.trakt.tv/people/1/thumb/headshot.webp',
+    );
+  });
+});
+
 describe('getPeopleExtended', () => {
   it('only requests guest stars when asked to', () => {
     expect(getPeopleExtended(false)).toBe('images');

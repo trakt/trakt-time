@@ -19,7 +19,7 @@ const moviePeopleRequest = ({ fetch, slug }: MoviePeopleParams) =>
   });
 
 export const moviePeopleQuery = defineQuery({
-  key: 'moviePeople',
+  key: 'moviePeople:v2',
   invalidations: [],
   dependencies: (params) => [params.slug],
   request: moviePeopleRequest,
