@@ -81,6 +81,7 @@ export interface AmbiguousImportItem {
 
 export interface ImportSyncResult {
   errorCount: number;
+  hasUnconfirmedPlays: boolean;
   unresolved: UniversalImportItem[];
   ambiguous: AmbiguousImportItem[];
 }

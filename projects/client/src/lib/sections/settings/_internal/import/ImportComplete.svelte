@@ -16,6 +16,7 @@
   type ImportCompleteProps = {
     processedCount: number;
     errorCount: number;
+    hasUnconfirmedPlays: boolean;
     unresolved: ReadonlyArray<UniversalImportItem>;
     ambiguous: ReadonlyArray<AmbiguousImportItem>;
     onimportpicked: (
@@ -28,6 +29,7 @@
   const {
     processedCount,
     errorCount,
+    hasUnconfirmedPlays,
     unresolved,
     ambiguous,
     onimportpicked,
@@ -196,6 +198,9 @@
       <p class="secondary">
         {m.import_complete_errors({ count: errorCount })}
       </p>
+    {/if}
+    {#if hasUnconfirmedPlays}
+      <p role="alert">{m.import_complete_unconfirmed()}</p>
     {/if}
   </div>
 

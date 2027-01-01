@@ -5,6 +5,7 @@ import { time } from '$lib/utils/timing/time.ts';
 import { assertSuccessfulResponse } from './assertSuccessfulResponse.ts';
 import { HttpStatusError } from './HttpStatusError.ts';
 import { createRateLimitHold } from './rateLimitHold.ts';
+import { UnconfirmedSaveError } from './UnconfirmedSaveError.ts';
 
 const MAX_FAILURES = 3;
 const FALLBACK_RATE_LIMIT_WAIT = time.minutes(1);
@@ -42,6 +43,8 @@ type NextAttempt = {
 };
 
 function toNextAttempt(err: unknown, state: AttemptState): NextAttempt | null {
+  if (err instanceof UnconfirmedSaveError) return null;
+
   const rateLimitWait = toRateLimitWait(err);
 
   if (rateLimitWait != null) {

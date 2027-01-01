@@ -48,6 +48,7 @@
     processedCount: number;
     totalCount: number;
     errorCount: number;
+    hasUnconfirmedPlays: boolean;
     unresolved: ReadonlyArray<UniversalImportItem>;
     ambiguous: ReadonlyArray<AmbiguousImportItem>;
     matchProcessedCount: number;
@@ -64,6 +65,7 @@
     processedCount: 0,
     totalCount: 0,
     errorCount: 0,
+    hasUnconfirmedPlays: false,
     unresolved: [],
     ambiguous: [],
     matchProcessedCount: 0,
@@ -263,12 +265,13 @@
     importState.status = 'syncing';
     importState.processedCount = 0;
     importState.errorCount = 0;
+    importState.hasUnconfirmedPlays = false;
     importState.matchProcessedCount = 0;
     importState.matchTotalCount = 0;
     importState.totalCount = selectedItems.length;
 
     try {
-      const { errorCount, unresolved, ambiguous } = await syncToTrakt(
+      const result = await syncToTrakt(
         selectedItems,
         {
           signal: abortController.signal,
@@ -290,9 +293,10 @@
           onComplete: invalidateImported,
         },
       );
-      importState.errorCount = errorCount;
-      importState.unresolved = unresolved;
-      importState.ambiguous = ambiguous;
+      importState.errorCount = result.errorCount;
+      importState.hasUnconfirmedPlays = result.hasUnconfirmedPlays;
+      importState.unresolved = result.unresolved;
+      importState.ambiguous = result.ambiguous;
       importState.status = 'complete';
     } catch (err) {
       importState.error = err instanceof Error ? err.message : String(err);
@@ -307,7 +311,7 @@
   ) {
     if (picked.length > 0) {
       abortController = new AbortController();
-      const { errorCount, unresolved } = await syncToTrakt(picked, {
+      const result = await syncToTrakt(picked, {
         signal: abortController.signal,
         episodeMatch: importState.episodeMatch,
         onProgress: () => {},
@@ -318,8 +322,12 @@
         onComplete: invalidateImported,
       });
 
-      importState.errorCount += errorCount;
-      importState.unresolved = [...importState.unresolved, ...unresolved];
+      importState.errorCount += result.errorCount;
+      importState.hasUnconfirmedPlays ||= result.hasUnconfirmedPlays;
+      importState.unresolved = [
+        ...importState.unresolved,
+        ...result.unresolved,
+      ];
     }
 
     importState.unresolved = [...importState.unresolved, ...skipped];
@@ -474,6 +482,7 @@
           <ImportComplete
             processedCount={importState.processedCount}
             errorCount={importState.errorCount}
+            hasUnconfirmedPlays={importState.hasUnconfirmedPlays}
             unresolved={importState.unresolved}
             ambiguous={importState.ambiguous}
             onimportpicked={importPicked}
