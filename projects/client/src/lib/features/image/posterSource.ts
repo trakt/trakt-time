@@ -76,6 +76,7 @@ function attachPoster(url: string): Attachment<HTMLImageElement> {
       gate = whenInViewport(image, {
         callback: pickLanguage,
         rootMargin: LOOKUP_DISTANCE,
+        scrollMargin: LOOKUP_DISTANCE,
       });
     } else {
       pickLanguage();

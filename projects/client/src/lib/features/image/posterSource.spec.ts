@@ -156,6 +156,7 @@ describe('posterSource', () => {
   it('should wait for a lazy poster to near the viewport', async () => {
     const observed: {
       rootMargin?: string;
+      scrollMargin?: string;
       intersect: () => void;
     }[] = [];
     vi.stubGlobal(
@@ -167,6 +168,7 @@ describe('posterSource', () => {
         ) {
           observed.push({
             rootMargin: options?.rootMargin,
+            scrollMargin: options?.scrollMargin,
             intersect: () =>
               callback(
                 [{ isIntersecting: true } as IntersectionObserverEntry],
@@ -183,6 +185,7 @@ describe('posterSource', () => {
     expect(request).not.toHaveBeenCalled();
     expect(srcOf(11)).toBe(BLANK_POSTER);
     expect(observed.at(0)?.rootMargin).toBe('1250px');
+    expect(observed.at(0)?.scrollMargin).toBe('1250px');
     observed.at(0)?.intersect();
 
     await waitFor(() => expect(srcOf(11)).toBe(poster(11, 'poster-fr')));
