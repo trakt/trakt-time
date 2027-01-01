@@ -1,13 +1,22 @@
 import { render } from '@testing-library/svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Callback from './+page.svelte';
 
 const state = vi.hoisted(() => ({
   signinCallback: vi.fn(),
+  hasClaimed: false,
 }));
 
 vi.mock('$lib/features/auth/stores/userManager.ts', () => ({
   getUserManager: () => ({ signinCallback: state.signinCallback }),
+}));
+
+vi.mock('./_internal/claimSigninCallback.ts', () => ({
+  claimSigninCallback: () => {
+    const isFirst = !state.hasClaimed;
+    state.hasClaimed = true;
+    return isFirst;
+  },
 }));
 
 const signInWith = async (user: unknown) => {
@@ -17,6 +26,7 @@ const signInWith = async (user: unknown) => {
       finishSignin = resolve;
     }),
   );
+  render(Callback).unmount();
   render(Callback);
 
   const replace = vi.fn<(url: URL) => void>();
@@ -26,12 +36,19 @@ const signInWith = async (user: unknown) => {
   finishSignin(user);
   await vi.waitFor(() => expect(replace).toHaveBeenCalled());
 
+  expect(state.signinCallback).toHaveBeenCalledOnce();
+
   const url = replace.mock.calls.at(0)?.[0] as URL;
   url.searchParams.delete('_cb');
   return url.href;
 };
 
 describe('route: callback', () => {
+  beforeEach(() => {
+    state.hasClaimed = false;
+    state.signinCallback.mockReset();
+  });
+
   afterEach(() => vi.unstubAllGlobals());
 
   it('should return to the page the person was on', async () => {
