@@ -125,4 +125,18 @@ describe('DiscoverSpotlight', () => {
     expect(activeTitle()).toBe('Show b');
     expect(screen.getByRole('link', { name: 'Show b' })).toBeInTheDocument();
   });
+
+  it('should hold its place while the shows load', () => {
+    const { container } = render(DiscoverSpotlight, {
+      props: { items: [], isLoading: true },
+    });
+
+    expect(container.querySelector('.discover-spotlight')).not.toBeNull();
+  });
+
+  it('should leave no gap when there is nothing to show', () => {
+    const { container } = render(DiscoverSpotlight, { props: { items: [] } });
+
+    expect(container.querySelector('.discover-spotlight')).toBeNull();
+  });
 });
