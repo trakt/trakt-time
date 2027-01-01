@@ -8,6 +8,7 @@ type WhenInViewportParams =
   | {
       readonly callback: Callback;
       readonly rootMargin?: string;
+      readonly scrollMargin?: string;
       readonly requiresObserver?: boolean;
     };
 
@@ -15,10 +16,8 @@ export function whenInViewport(
   element: HTMLElement,
   params: WhenInViewportParams,
 ): ActionReturn<WhenInViewportParams> {
-  const { callback, rootMargin, requiresObserver } =
-    typeof params === 'function'
-      ? { callback: params, rootMargin: undefined, requiresObserver: false }
-      : params;
+  const { callback, rootMargin, scrollMargin, requiresObserver } =
+    typeof params === 'function' ? { callback: params } : params;
 
   if (typeof IntersectionObserver === 'undefined') {
     if (!requiresObserver) callback();
@@ -34,7 +33,7 @@ export function whenInViewport(
         }
       });
     },
-    { threshold: 0.1, rootMargin },
+    { threshold: 0.1, rootMargin, scrollMargin },
   );
 
   if (element) {
