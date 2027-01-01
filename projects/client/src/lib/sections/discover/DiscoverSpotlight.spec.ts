@@ -75,6 +75,17 @@ describe('DiscoverSpotlight', () => {
     expect(activeTitle()).toBe('Show b');
   });
 
+  it('should still rotate when IntersectionObserver is missing', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    render(DiscoverSpotlight, { props: { items } });
+    flushSync();
+
+    vi.advanceTimersByTime(ROTATE_MS);
+    flushSync();
+
+    expect(activeTitle()).toBe('Show b');
+  });
+
   it('should not rotate while the section is off screen', () => {
     render(DiscoverSpotlight, { props: { items } });
     reportInView(false);

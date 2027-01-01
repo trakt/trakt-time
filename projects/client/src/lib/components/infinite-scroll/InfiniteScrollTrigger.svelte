@@ -21,6 +21,8 @@
   let stalledAtCount = $state<number | null>(null);
 
   function observeNearness(node: HTMLElement) {
+    if (typeof IntersectionObserver === 'undefined') return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         isNear = entry?.isIntersecting ?? false;

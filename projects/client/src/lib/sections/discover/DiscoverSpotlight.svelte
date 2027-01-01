@@ -31,6 +31,11 @@
   });
 
   const trackInView = (element: HTMLElement) => {
+    if (typeof IntersectionObserver === 'undefined') {
+      isInView = true;
+      return;
+    }
+
     const observer = new IntersectionObserver((entries) => {
       isInView = entries.at(-1)?.isIntersecting ?? false;
     });
