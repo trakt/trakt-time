@@ -5,6 +5,7 @@
   import { setCacheBuster } from '$lib/utils/url/setCacheBuster.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import { onMount } from 'svelte';
+  import { claimSigninCallback } from './_internal/claimSigninCallback.ts';
 
   const navigateTo = (path: string) => {
     const url = new URL(path, globalThis.window.location.origin);
@@ -12,8 +13,11 @@
   };
 
   onMount(() => {
-    getUserManager()
-      ?.signinCallback()
+    const manager = getUserManager();
+    if (!manager || !claimSigninCallback()) return;
+
+    manager
+      .signinCallback()
       .then((user) =>
         navigateTo(toLoginReturnPath(user?.state) ?? UrlBuilder.home()),
       )
